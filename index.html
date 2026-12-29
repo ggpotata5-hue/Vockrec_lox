@@ -1,0 +1,2990 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191c2d">
+  <title>EzDrop — Профиль</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #151728;
+      --card: #23283e;
+      --card-2: #2a2f47;
+      --line: #303858;
+      --line-2: #3b446e;
+      --muted: #a0a5bd;
+      --white: #f8f8fc;
+      --gold: #ffc34d;
+      --accent-a: #6268ef;
+      --accent-b: #7959e8;
+      --radius-lg: 24px;
+      --btn-h: 50px;
+      --field-h: 50px;
+      --card-pad: 12px 8px 10px;
+      --nav-h: 64px;
+    }
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      background:
+        radial-gradient(ellipse at 68% 0%, rgba(80, 83, 157, .13), transparent 34rem),
+        var(--bg);
+      color: var(--white);
+      font-family: "Onest", "Manrope", "Arial", sans-serif;
+      font-weight: 800;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: text;
+      overscroll-behavior-y: none;
+    }
+    button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+    button:disabled { opacity: .45; cursor: default; }
+    input { font: inherit; }
+
+    /* ===== Layout ===== */
+    .app {
+      width: min(100%, 560px);
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px calc(var(--nav-h) + 72px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+    .app.upgrade-mode {
+      height: 100svh;
+      max-height: 100svh;
+      padding: max(8px, env(safe-area-inset-top)) 14px calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .app.upgrade-mode .topbar { display: flex; flex-shrink: 0; }
+    .app.upgrade-mode main { padding-top: 8px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .app.upgrade-mode .upgrade-view.visible { flex: 1; min-height: 0; height: auto; }
+    main { padding-top: 31px; position: relative; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
+    .brand { padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: inherit; font-size: clamp(25px, 6.5vw, 31px); line-height: 1; letter-spacing: -1.7px; white-space: nowrap; font-weight: 1000; }
+    .brand .ez { color: #f8f8fc; }
+    .brand .drop { color: var(--gold); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .balance {
+      height: 40px; min-width: 76px; padding: 0 12px;
+      border: 2px solid var(--line); border-radius: 28px;
+      background: #1d2134;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 18px; font-weight: 900;
+    }
+    .star {
+      display: inline-block; width: 1em; height: 1em; vertical-align: -.14em;
+      object-fit: contain; flex: 0 0 auto;
+    }
+    .deposit {
+      height: 40px; padding: 0 16px; border-radius: 28px;
+      background: linear-gradient(110deg, var(--accent-a), var(--accent-b));
+      box-shadow: 0 7px 25px rgba(104, 92, 238, .2), inset 0 1px 1px rgba(255,255,255,.25);
+      font-size: 16px; font-weight: 950; white-space: nowrap;
+      transition: transform .18s, filter .18s;
+    }
+    .deposit:active, .action:active, .nav-item:active, .icon-btn:active { transform: scale(1.06); }
+
+    h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.08; letter-spacing: -1.6px; font-weight: 1000; }
+    .subtitle { margin: 0 4px 18px; color: var(--muted); font-size: 17px; line-height: 1.35; letter-spacing: -.3px; font-weight: 850; }
+
+    /* ===== Icons ===== */
+    .gi { display: block; width: var(--gs); height: var(--gs); object-fit: contain; flex: 0 0 auto; }
+    .emoji-fb {
+      display: grid; place-items: center; width: var(--gs); height: var(--gs);
+      font-size: calc(var(--gs) * .8); line-height: 1; flex: 0 0 auto;
+    }
+    .gi-xl { --gs: 120px; }
+    .gi-lg { --gs: 88px; }
+    .gi-md { --gs: 64px; }
+    .gi-sm { --gs: 44px; }
+    .gi-xs { --gs: 28px; }
+    .gi, .emoji-fb { filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+
+    .menu-img { display: block; object-fit: contain; flex: 0 0 auto; }
+    .menu-back { width: 32px; height: 32px; }
+    .menu-up { width: 18px; height: 18px; }
+
+    /* ===== Inventory ===== */
+    .inventory-count {
+      min-height: 72px; padding: 10px 16px;
+      border: 2px solid var(--line); border-radius: 26px;
+      background: rgba(29, 33, 52, .54);
+      display: flex; flex-direction: column; justify-content: center; gap: 2px;
+      margin: 0 0 12px;
+    }
+    .inventory-count .label { color: var(--muted); font-size: 16px; font-weight: 850; }
+    .inventory-count .number { color: var(--white); font-size: 28px; line-height: 1.1; font-weight: 1000; display: flex; align-items: center; gap: 6px; }
+    .inv-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .inv-stats .inventory-count { margin: 0; }
+
+    .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .action {
+      min-height: var(--btn-h); padding: 0 6px; border-radius: 18px;
+      border: 1.5px solid var(--line); background: var(--card);
+      font-size: 16px; font-weight: 950; white-space: nowrap;
+      transition: transform .18s, background .18s, border-color .18s;
+    }
+    .action:active { background: #2b3150; }
+    .action.active-mode { border-color: #7778f1; background: rgba(98, 104, 239, .18); }
+
+    .inv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .inv-card {
+      position: relative; width: 100%; min-height: 168px;
+      padding: var(--card-pad); border-radius: 20px;
+      border: 2px solid transparent; background: var(--card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      transition: border-color .18s ease, background .18s ease;
+    }
+    .inv-card.selectable { cursor: pointer; }
+    .inv-card.selected { border-color: #7778f1; background: rgba(98, 104, 239, .18); }
+    .check {
+      display: none; position: absolute; top: 8px; right: 8px;
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1.5px solid #6b7196; place-items: center; font-size: 13px; color: #fff;
+    }
+    .inv-card.selectable .check { display: grid; }
+    .inv-card.selected .check { background: var(--accent-a); border-color: transparent; }
+    .card-name {
+      max-width: 100%; font-size: 14px; font-weight: 950; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+    }
+    .card-value { font-size: 15px; font-weight: 1000; color: #fff; display: flex; align-items: center; gap: 4px; }
+    .card-value .star { font-size: 14px; }
+
+    .empty-state { margin: 48px 6px 0; text-align: center; color: var(--muted); font-size: 17px; line-height: 1.5; font-weight: 850; }
+    .empty-state p { margin: 0; }
+
+    /* ===== Screens ===== */
+    .inventory-view, .profile-view, .games-view, .upgrade-view, .packs-view, .history-view { display: none; }
+    .inventory-view:not(.hidden), .profile-view.visible, .games-view.visible, .packs-view.visible, .history-view.visible { display: block; }
+    .upgrade-view.visible { display: flex; flex-direction: column; justify-content: space-between; height: 100%; gap: 4px; }
+    .screen-enter { animation: screenEnter .22s cubic-bezier(.2,.65,.3,1) both; }
+    @keyframes screenEnter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+      .pack-card { opacity: 1; }
+    }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 50%; background: transparent;
+      display: grid; place-items: center; transition: background .18s ease, transform .18s ease;
+    }
+    .icon-btn:active { background: rgba(255,255,255,.08); }
+    .sound-icon { width: 22px; height: 22px; object-fit: contain; display: block; }
+
+    /* ===== Games ===== */
+    .games-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0 2px; }
+    .game-card {
+      position: relative; aspect-ratio: 1 / 1.06; padding: 18px 20px; border-radius: 28px;
+      background: linear-gradient(155deg, #f32744 0%, #e91882 48%, #f214f5 100%);
+      box-shadow: 0 14px 34px rgba(233, 24, 130, .24), inset 0 1px 1px rgba(255,255,255,.22);
+      display: flex; align-items: flex-end; justify-content: flex-start; text-align: left;
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .game-card.packs-card {
+      background: linear-gradient(155deg, #3a6bff 0%, #6a3cff 50%, #b23cff 100%);
+      box-shadow: 0 14px 34px rgba(106, 60, 255, .28), inset 0 1px 1px rgba(255,255,255,.22);
+    }
+    .game-card:active { transform: scale(1.06); filter: brightness(1.04); }
+    .game-card-title { font-size: 28px; line-height: 1.05; letter-spacing: -1px; font-weight: 950; color: #fff; }
+
+    /* ===== Packs grid ===== */
+    .packs-top { display: flex; align-items: center; margin-bottom: 8px; }
+    .packs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .pack-card {
+      position: relative; overflow: hidden;
+      opacity: 0; animation: packIn .5s cubic-bezier(.2,.8,.25,1) forwards;
+      animation-delay: calc(var(--i, 0) * 80ms);
+      min-height: 260px; padding: 0; border-radius: var(--radius-lg);
+      border: 1.5px solid var(--line); background-color: var(--card);
+      background-size: cover; background-position: center;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .pack-card::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(12,14,26,0) 35%, rgba(12,14,26,.95) 100%);
+    }
+    .pack-card:hover, .pack-card:focus-visible { border-color: #5b63a6; }
+    .pack-card:active { transform: scale(1.07); }
+    @keyframes packIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+    .pack-info {
+      position: relative; z-index: 1; padding: 14px 14px 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .pack-name { font-size: 22px; line-height: 1.1; font-weight: 1000; color: #fff; text-align: center; letter-spacing: -.5px; }
+    .pack-price { font-size: 20px; font-weight: 1000; color: #fff; display: flex; align-items: center; gap: 5px; }
+
+    /* ===== Gift detail bottom sheet ===== */
+    .gift-detail-backdrop {
+      overscroll-behavior: contain; touch-action: manipulation;
+      position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center;
+      padding: 0; background: rgba(5, 7, 17, .78); backdrop-filter: blur(7px);
+      opacity: 0; visibility: hidden; transition: opacity .24s ease, visibility .24s ease;
+    }
+    .gift-detail-backdrop.open { opacity: 1; visibility: visible; }
+    .gift-detail-attrs[hidden] { display: none !important; }
+    .gift-detail-sheet {
+      position: relative; width: min(100%, 520px); max-height: min(84dvh, 780px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+      padding: 24px 18px max(16px, env(safe-area-inset-bottom));
+      border: 2px solid #343b62; border-bottom: 0; border-radius: 34px 34px 0 0;
+      background: #1d2134; box-shadow: 0 -18px 60px rgba(0,0,0,.35);
+      transform: translateY(36px); transition: transform .32s cubic-bezier(.2,.8,.25,1);
+    }
+    .gift-detail-backdrop.open .gift-detail-sheet { transform: translateY(0); }
+    .gift-detail-close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; background: #2b3150; color: #fff; font-size: 27px; line-height: 1; }
+    .gift-detail-title { margin: 0 58px 16px 0; color: #fff; font-size: clamp(21px, 5vw, 28px); line-height: 1.2; font-weight: 1000; }
+    .gift-detail-art { width: min(48vw, 190px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 26px; background: #2d4d9b; display: grid; place-items: center; overflow: hidden; box-shadow: 0 7px 0 #4269d0; }
+    .gift-detail-art img { display:block; width:100%; height:100%; max-width:100%; object-fit:contain; touch-action:manipulation; }
+    .gift-detail-name { margin: 0; text-align: center; color: #fff; font-size: clamp(18px, 4.5vw, 23px); font-weight: 1000; }
+    .gift-detail-value { margin: 8px 0 13px; display: flex; justify-content: center; align-items: center; gap: 7px; color: #fff; font-size: 30px; font-weight: 1000; }
+    .gift-detail-value .star { width: 27px; height: 27px; object-fit: contain; }
+    .gift-detail-attrs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; }
+    .gift-detail-attrs span { padding: 7px 10px; border-radius: 12px; background: #2a304d; color: #aeb5d2; font-size: 13px; font-weight: 900; }
+    .gift-detail-actions { display: grid; gap: 10px; }
+    .gift-detail-sell, .gift-detail-withdraw { width: 100%; min-height: 62px; border-radius: 22px; color: #fff; font-size: clamp(18px, 4.5vw, 23px); font-weight: 1000; }
+    .gift-detail-sell { background: linear-gradient(110deg, #6268ef, #8050e8); box-shadow: 0 8px 24px rgba(104,92,238,.22); }
+    .gift-detail-withdraw { background: #2b3150; }
+    .gift-detail-note { margin: 14px 0 0; padding: 13px; border: 1.5px solid #303754; border-radius: 18px; color: #c3c8dc; font-size: 14px; line-height: 1.4; font-weight: 850; }
+    @media (max-width: 380px) { .gift-detail-sheet { padding: 20px 14px max(14px, env(safe-area-inset-bottom)); } .gift-detail-art { width: min(44vw, 164px); } .gift-detail-close { width: 40px; height: 40px; } .gift-detail-sell, .gift-detail-withdraw { min-height: 56px; border-radius: 19px; } }
+
+    /* ===== Pack menu (выбор количества) ===== */
+    .pm-backdrop {
+      position: fixed; inset: 0; z-index: 29; background: rgba(8, 10, 20, .7);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+      padding: 16px; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s ease;
+    }
+    .pm-backdrop.open { opacity: 1; visibility: visible; }
+    .pm-sheet {
+      width: min(100%, 380px); border-radius: 26px; border: 1.5px solid var(--line-2);
+      background: #1d2134; padding: 18px 16px 16px;
+      transform: scale(.9); transition: transform .35s cubic-bezier(.2,.8,.25,1);
+    }
+    .pm-backdrop.open .pm-sheet { transform: scale(1); }
+    .pm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pm-title { margin: 0; font-size: 22px; font-weight: 1000; color: #fff; letter-spacing: -.5px; }
+    .pm-sub { margin: 4px 0 0; color: #b7bdd8; font-size: 15px; font-weight: 850; display: flex; align-items: center; gap: 5px; }
+    .pm-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+    .pm-slot {
+      aspect-ratio: 1 / 1; border-radius: 18px; border: 2px dashed #3c4570;
+      background: #181c30; display: grid; place-items: center;
+      color: #4a5280; font-size: 30px; font-weight: 900;
+    }
+    .pm-slot::after { content: "+"; }
+    .pm-label { margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 850; }
+    .pm-counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .pm-count {
+      height: 44px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--card); font-size: 16px; font-weight: 950;
+    }
+    .pm-count.selected {
+      border-color: #7778f1; color: #fff;
+      background: linear-gradient(120deg, rgba(98,104,239,.3), rgba(121,89,232,.26));
+    }
+    .pm-total {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 16px 2px; font-size: 16px; font-weight: 900; color: var(--muted);
+    }
+    .pm-total b { color: #fff; font-size: 22px; display: flex; align-items: center; gap: 6px; }
+    .pm-go {
+      width: 100%; min-height: 54px; border-radius: 18px;
+      background: linear-gradient(110deg, var(--accent-a), var(--accent-b));
+      box-shadow: 0 8px 25px rgba(104,92,238,.23), inset 0 1px 1px rgba(255,255,255,.22);
+      font-size: 18px; font-weight: 1000; color: #fff;
+    }
+    .pm-go:disabled { background: #2c3250; box-shadow: none; }
+
+    /* ===== Pack opening ===== */
+    .pack-open-backdrop {
+      position: fixed; inset: 0; z-index: 28; background: rgba(8, 10, 20, .8);
+      backdrop-filter: blur(7px); display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .pack-open-backdrop.open { display: flex; }
+    .pack-open {
+      width: min(100%, 400px); max-height: 94svh; overflow-y: auto; border-radius: 28px;
+      border: 1.5px solid #3c4570; background: linear-gradient(180deg, #252b47, #1b1f34);
+      padding: 18px 16px 16px; box-shadow: 0 22px 60px rgba(0,0,0,.55);
+      animation: winModalIn .45s cubic-bezier(.2,.8,.25,1) both;
+    }
+    .pack-open.rare { animation: winModalIn .45s cubic-bezier(.2,.8,.25,1) both, rareGlow 1.2s ease-out .45s 2; }
+    @keyframes rareGlow {
+      0%, 100% { box-shadow: 0 22px 60px rgba(0,0,0,.55); }
+      50% { box-shadow: 0 0 0 2px #ffd36b, 0 0 50px rgba(255, 200, 80, .5); }
+    }
+    .pack-open-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pack-open-title { margin: 0; font-size: 24px; font-weight: 1000; color: #fff; letter-spacing: -.5px; }
+    .pack-open-sub { margin: 4px 0 0; color: #b7bdd8; font-size: 15px; font-weight: 850; }
+    .pack-open-close:disabled { opacity: .4; }
+
+    .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 14px; min-height: 128px; }
+    .reel {
+      position: relative; height: 128px; border-radius: 18px;
+      border: 1.5px solid #3c4570; background: #181c30; overflow: hidden;
+      box-shadow: inset 0 0 22px rgba(0,0,0,.45);
+    }
+    .reel::before {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, rgba(15,18,32,.92), transparent 30%, transparent 70%, rgba(15,18,32,.92));
+    }
+    .reel::after {
+      content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 18px; pointer-events: none;
+      box-shadow: inset 0 0 0 2px rgba(255, 194, 77, .45); transition: box-shadow .4s ease;
+    }
+    .reel.spinning::after { box-shadow: inset 0 0 0 2px rgba(255, 194, 77, .2); }
+    .reel.landed { animation: reelLand .8s ease-out; }
+    .reel.landed::after { box-shadow: inset 0 0 0 2px #ffd36b, 0 0 22px rgba(255, 211, 107, .55); }
+    @keyframes reelLand { 0% { transform: scale(1); } 30% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    .reel-strip { position: absolute; left: 0; top: 0; height: 100%; display: flex; will-change: transform; transition: filter .3s ease; }
+    .reel.spinning .reel-strip { filter: none; }
+    .reel-marker {
+      position: absolute; left: 50%; top: 8px; bottom: 8px; width: 2px; margin-left: -1px;
+      border-radius: 2px; background: #ffd36b; box-shadow: 0 0 8px #ffd36b; z-index: 2; pointer-events: none;
+    }
+    .reel-cell {
+      position: relative; flex: 0 0 84px; width: 84px; height: 128px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 4px;
+    }
+    .reel-cell .rn { max-width: 100%; font-size: 11px; font-weight: 950; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reel-cell .rv { font-size: 12px; font-weight: 1000; color: #ffd36b; display: flex; align-items: center; gap: 3px; }
+    .reel-cell .rv .star { font-size: 12px; }
+    .reel-cell.nft-highlight { background: radial-gradient(circle at 50% 35%, rgba(255,211,107,.28), rgba(103,77,190,.18) 58%, #181c30 100%); }
+    .reel-cell.nft-highlight::after { content: ''; position: absolute; inset: 5px; border: 1.5px solid #ffd36b; border-radius: 13px; box-shadow: 0 0 18px rgba(255,211,107,.65), inset 0 0 14px rgba(255,211,107,.18); pointer-events: none; animation: nftPulse .9s ease-in-out infinite alternate; }
+    .nft-icon { filter: drop-shadow(0 0 7px rgba(255,211,107,.7)); }
+    @keyframes nftPulse { from { opacity: .55; } to { opacity: 1; } }
+
+    /* Сборка трёх барабанов в одну плашку */
+    .reels.collapse .reel {
+      transition: transform .5s cubic-bezier(.5, 0, .6, 1), opacity .5s ease;
+      transform: translate(var(--dx), 30px) scale(.35);
+      opacity: 0;
+    }
+    .reel:nth-child(1) { --dx: 96px; }
+    .reel:nth-child(2) { --dx: 0px; }
+    .reel:nth-child(3) { --dx: -96px; }
+
+    .collected { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .col-tile {
+      width: 100px; padding: 8px 6px; border-radius: 16px; background: var(--card-2);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      animation: tilePop .45s cubic-bezier(.2,.8,.25,1) both;
+    }
+    @keyframes tilePop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+    .col-icons { display: flex; }
+    .col-icons > * { margin-left: -14px; }
+    .col-icons > *:first-child { margin-left: 0; }
+    .col-val { font-size: 14px; font-weight: 1000; color: #fff; display: flex; align-items: center; gap: 4px; }
+    .col-val .star { font-size: 13px; }
+
+    .pack-results { display: none; }
+    .pack-results.visible { display: block; animation: nftPanelIn .3s ease both; }
+    .sum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .sum-card {
+      padding: 8px 4px; border-radius: 14px; background: var(--card-2);
+      display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+    }
+    .sum-name { max-width: 100%; font-size: 11px; font-weight: 950; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sum-val { font-size: 12px; font-weight: 1000; color: #ffd36b; display: flex; align-items: center; gap: 3px; }
+    .sum-val .star { font-size: 12px; }
+    .pr-total { text-align: center; margin: 10px 0 0; font-size: 15px; color: #c5c9e0; font-weight: 850; display: flex; justify-content: center; align-items: center; gap: 5px; }
+    .pr-total .star { font-size: 15px; }
+    .pack-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .pk-btn { min-height: var(--btn-h); border-radius: 18px; font-size: 16px; font-weight: 1000; color: #fff; }
+    .pk-primary { background: linear-gradient(110deg, var(--accent-a), var(--accent-b)); box-shadow: 0 8px 25px rgba(104,92,238,.23), inset 0 1px 1px rgba(255,255,255,.22); }
+    .pk-ghost { background: #2e3554; }
+
+    /* ===== Upgrade ===== */
+    .upgrade-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .upgrade-header-left, .upgrade-header-right { display: flex; align-items: center; gap: 12px; }
+    .shield-btn { width: 32px; height: 32px; border-radius: 50%; background: transparent; color: #eef0fb; display: grid; place-items: center; }
+    .info-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid #dfe3f5;
+      background: transparent; color: #f3f5fc; display: grid; place-items: center; font-size: 15px; font-weight: 900;
+    }
+    .upgrade-wheel-wrap {
+      position: relative; width: min(244px, 62vw, 31svh); aspect-ratio: 1 / 1;
+      margin: 0 auto; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .upgrade-ring { width: 100%; height: 100%; overflow: visible; }
+    .upgrade-pointer-orbit {
+      position: absolute; inset: 0; transform-origin: 50% 50%; transform: rotate(0deg);
+      pointer-events: none; transition: transform 3.8s cubic-bezier(.14,.88,.2,1);
+    }
+    .upgrade-pointer { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 28px; height: 24px; overflow: visible; filter: drop-shadow(0 0 8px rgba(255, 146, 36, .6)); }
+    .upgrade-center {
+      position: absolute; width: 60%; height: 60%; border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #1d2138, #121526 78%);
+      border: 1.5px solid rgba(90, 102, 156, .22);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 8px; text-align: center; cursor: pointer; overflow: hidden;
+    }
+    .upgrade-center.has-target { padding: 6px; gap: 0; }
+    .upgrade-center.has-target .upgrade-center-label {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      font-size: 12px; padding: 2px 8px; border-radius: 999px;
+      background: rgba(15, 18, 34, .78); color: #f8f8fc; white-space: nowrap;
+    }
+    .upgrade-plus {
+      width: 48px; height: 48px; border-radius: 50%; border: 2px solid #9e8740;
+      display: grid; place-items: center; font-size: 26px; color: #f6f7fc; line-height: 1;
+    }
+    .upgrade-center-label { font-size: 16px; line-height: 1.1; font-weight: 900; color: #f8f8fc; }
+    .upgrade-chance { text-align: center; margin: 0; font-size: 20px; font-weight: 900; color: #eef0fb; flex-shrink: 0; }
+    .upgrade-chance span { font-size: 28px; font-weight: 1000; color: #fff; margin-left: 4px; }
+    .upgrade-slots { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 6px; flex-shrink: 0; }
+    .upgrade-slot {
+      padding: 10px 12px; border-radius: 20px; border: 1.5px solid #2b3252;
+      background: rgba(24, 28, 49, .88); text-align: left;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 90px;
+    }
+    .upgrade-slot-head { font-size: 14px; color: #c2c7e0; font-weight: 800; }
+    .upgrade-slot-body { display: flex; align-items: center; gap: 10px; }
+    .upgrade-slot-badge {
+      width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%;
+      background: rgba(255,255,255,.04); border: 1.5px solid #3c4469;
+      display: grid; place-items: center; font-size: 18px; color: #eef0fb;
+    }
+    .upgrade-slot-title { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 1.1; font-weight: 950; color: #fff; }
+    .upgrade-slot-sub { display: block; font-size: 13px; line-height: 1.15; color: #a4aac6; font-weight: 800; margin-top: 2px; }
+    .upgrade-arrow { align-self: center; display: block; flex-shrink: 0; width: 30px; height: 20px; }
+    .upgrade-mult-row { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .upgrade-mult-badge {
+      height: 40px; padding: 0 16px; border-radius: 999px;
+      background: linear-gradient(90deg, #ff7b14, #ffd996 55%, #ff7b14);
+      color: #191c2d; font-size: 16px; font-weight: 1000;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .upgrade-slider { -webkit-appearance: none; appearance: none; flex: 1; height: 10px; border-radius: 999px; background: #232842; outline: none; }
+    .upgrade-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 32px; height: 32px; border-radius: 50%; background: #676a84; border: 3px solid #353b59; cursor: pointer; }
+    .upgrade-slider::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: #676a84; border: 3px solid #353b59; cursor: pointer; }
+    .upgrade-hint-bar {
+      width: 100%; min-height: var(--btn-h); border-radius: 17px;
+      border: 1.5px solid #2b3252; background: #22263f; color: #c8cde4;
+      font-size: 16px; font-weight: 900; flex-shrink: 0;
+    }
+    .upgrade-hint-bar.warn { color: #ff9a8a; border-color: #6b3a4a; background: #2a2030; }
+    .upgrade-submit {
+      width: 100%; min-height: 64px; border-radius: 20px;
+      background: linear-gradient(180deg, #8b5826, #663d1c);
+      border: 1.5px solid rgba(255, 168, 92, .22);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      flex-shrink: 0; transition: transform .16s ease, filter .16s ease, background .2s ease;
+    }
+    .upgrade-submit.ready {
+      background: linear-gradient(90deg, #ff7b14, #ffd894 52%, #ff7b14);
+      color: #151722; box-shadow: 0 10px 26px rgba(255, 128, 24, .28);
+    }
+    .upgrade-submit.blocked { background: #2c3250; border-color: #3b446e; }
+    .upgrade-submit.blocked .upgrade-submit-main, .upgrade-submit.blocked .upgrade-submit-sub { color: #8a90b0; }
+    .upgrade-submit:active { transform: scale(1.05); }
+    .upgrade-submit-main { font-size: 21px; font-weight: 950; color: #161824; display: flex; align-items: center; gap: 8px; }
+    .upgrade-submit-sub { font-size: 13px; font-weight: 850; color: #d8a678; }
+    .upgrade-submit.ready .upgrade-submit-sub { color: #3d220f; }
+    .upgrade-spinner {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 3px solid rgba(21, 23, 34, .22); border-top-color: #151722;
+      display: none; animation: spin .75s linear infinite;
+    }
+    .upgrade-submit.spinning .upgrade-spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Win modal ===== */
+    .win-modal-backdrop {
+      position: fixed; inset: 0; z-index: 25; background: rgba(8, 10, 20, .82);
+      backdrop-filter: blur(7px); display: none; align-items: center; justify-content: center;
+      padding: 18px; overflow: hidden;
+    }
+    .win-modal-backdrop.open { display: flex; }
+    .win-sparkles {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 14% 20%, #7ce8ff, transparent),
+        radial-gradient(3px 3px at 26% 78%, #ffd24c, transparent),
+        radial-gradient(2px 2px at 78% 24%, #ff65a3, transparent),
+        radial-gradient(3px 3px at 86% 72%, #8c7bff, transparent),
+        radial-gradient(2px 2px at 52% 12%, #fff, transparent),
+        radial-gradient(2px 2px at 42% 88%, #7ce8ff, transparent);
+      animation: sparklePulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes sparklePulse { from { opacity: .45; transform: scale(1.05); } to { opacity: 1; transform: scale(1.03); } }
+    .win-modal {
+      position: relative; width: min(100%, 380px); border-radius: 28px;
+      border: 1.5px solid #3c4570; background: linear-gradient(180deg, #252b47, #1b1f34);
+      padding: 24px 20px 20px; text-align: center; box-shadow: 0 22px 60px rgba(0,0,0,.55);
+    }
+    .win-modal-backdrop.open .win-modal { animation: winModalIn .5s cubic-bezier(.2,.8,.25,1) both; }
+    @keyframes winModalIn { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .win-gift-box {
+      width: 160px; height: 160px; margin: 0 auto 14px; border-radius: 28px;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 160, 64, .26), rgba(25, 28, 45, .6));
+      display: grid; place-items: center;
+    }
+    .win-modal-backdrop.open .win-gift-box {
+      animation: giftPop .9s cubic-bezier(.2,.9,.3,1.15) both, giftFloat 2.8s ease-in-out .9s infinite;
+    }
+    @keyframes giftPop {
+      0% { opacity: 0; transform: scale(.2) rotate(-40deg); }
+      60% { opacity: 1; transform: scale(1.12) rotate(8deg); }
+      80% { transform: scale(.96) rotate(-3deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes giftFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+    .win-title { margin: 0 0 4px; font-size: 30px; font-weight: 1000; color: #fff; }
+    .win-sub { margin: 0 0 18px; font-size: 17px; color: #b7bdd8; font-weight: 850; display: flex; justify-content: center; align-items: center; gap: 5px; }
+    .win-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .win-btn-gold {
+      min-height: 52px; border-radius: 18px;
+      background: linear-gradient(90deg, #ff7b14, #ffd894 55%, #ff7b14);
+      color: #151722; font-size: 18px; font-weight: 1000;
+    }
+    .win-btn-dark { min-height: 52px; border-radius: 18px; background: #2e3554; color: #fff; font-size: 18px; font-weight: 950; }
+    .win-claim { background: transparent; color: #6ea8ff; font-size: 16px; font-weight: 900; padding: 6px 10px; }
+
+    /* ===== Catalog sheet ===== */
+    .cat-backdrop {
+      position: fixed; inset: 0; z-index: 30; background: rgba(8, 10, 20, .6);
+      backdrop-filter: blur(4px); opacity: 0; visibility: hidden;
+      transition: opacity .3s ease, visibility .3s ease;
+    }
+    .cat-backdrop.open { opacity: 1; visibility: visible; }
+    .cat-sheet {
+      position: absolute; left: 0; right: 0; bottom: 0; top: 44px;
+      background: #1d2134; border: 1.5px solid var(--line-2); border-bottom: 0;
+      border-radius: 28px 28px 0 0; display: flex; flex-direction: column;
+      padding: 18px 16px 0; transform: translateY(100%);
+      transition: transform .45s cubic-bezier(.2,.8,.25,1);
+    }
+    .cat-backdrop.open .cat-sheet { transform: translateY(0); }
+    .cat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+    .cat-title { margin: 0; font-size: 28px; font-weight: 1000; letter-spacing: -1px; color: #fff; }
+    .cat-close {
+      width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; background: #2a3050;
+      color: #fff; font-size: 26px; font-weight: 900; display: grid; place-items: center;
+    }
+    .cat-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 2px 12px; -webkit-overflow-scrolling: touch; }
+    .cat-desc { margin: 0 4px 16px; text-align: center; color: #c5c9e0; font-size: 16px; line-height: 1.4; font-weight: 850; }
+    .cat-desc b { color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+    .cat-search {
+      width: 100%; height: var(--field-h); border-radius: 22px; border: 1.5px solid var(--line);
+      background: transparent; color: #fff; padding: 0 18px; font-size: 17px; font-weight: 850;
+      outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .cat-search::placeholder { color: #6f7598; }
+    .cat-found { margin: 14px 0 12px; text-align: center; color: #c5c9e0; font-size: 16px; font-weight: 850; }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .cat-card {
+      position: relative; min-height: 168px; padding: var(--card-pad); border-radius: 20px;
+      border: 2px solid transparent; background: var(--card-2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .cat-card:active { transform: scale(1.06); }
+    .cat-card.selected { border-color: #7778f1; background: rgba(98, 104, 239, .16); }
+    .cat-card .check { display: grid; }
+    .cat-card.selected .check { background: var(--accent-a); border-color: transparent; }
+    .cat-empty { grid-column: 1 / -1; padding: 30px 10px; text-align: center; color: var(--muted); font-size: 17px; font-weight: 850; }
+    .cat-foot { flex-shrink: 0; padding: 10px 0 calc(14px + env(safe-area-inset-bottom)); }
+    .cat-buy {
+      width: 100%; min-height: 60px; border-radius: 20px; background: #2c3250;
+      color: #a9b0cc; font-size: 20px; font-weight: 1000;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .cat-buy.ready {
+      background: linear-gradient(110deg, var(--accent-a), var(--accent-b)); color: #fff;
+      box-shadow: 0 8px 25px rgba(104,92,238,.23), inset 0 1px 1px rgba(255,255,255,.22);
+    }
+
+    /* ===== Gift picker (upgrade) ===== */
+    .gift-sheet-backdrop {
+      position: fixed; inset: 0; z-index: 40; background: rgba(10, 12, 22, .72);
+      backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center;
+      padding: 0; opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .24s ease, visibility .24s ease;
+    }
+    .gift-sheet-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .gift-sheet {
+      width: min(100%, 560px); height: min(56dvh, 620px); min-height: min(50dvh, 420px);
+      max-height: 76dvh; overflow-y: auto; overscroll-behavior: contain;
+      border-radius: 28px 28px 0 0; border: 1px solid var(--line-2); border-bottom: 0;
+      background: #1d2134; padding: 18px 16px max(14px, env(safe-area-inset-bottom));
+      transform: translateY(28px); opacity: 0;
+      transition: transform .28s cubic-bezier(.2,.8,.25,1), opacity .24s ease;
+      display: flex; flex-direction: column;
+    }
+    .gift-sheet-backdrop.open .gift-sheet { transform: translateY(0); opacity: 1; }
+    .gift-sheet-grid { flex: 1; min-height: 0; overflow-y: auto; align-content: start; }
+    .gift-sheet-done { flex: 0 0 auto; }
+    .gift-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gift-sheet-title { margin: 0; font-size: 20px; font-weight: 1000; letter-spacing: -.5px; color: #fff; }
+    .gift-sheet-close {
+      width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: #2a3050;
+      color: #fff; font-size: 16px; font-weight: 900; display: grid; place-items: center;
+    }
+    .gift-sheet-desc { margin: 10px 2px 12px; text-align: center; color: #c5c9e0; font-size: 13px; line-height: 1.4; font-weight: 850; }
+    .gift-sheet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .gift-sheet-empty { grid-column: 1 / -1; margin: 6px 0; text-align: center; color: var(--muted); font-size: 13px; font-weight: 850; }
+    .gift-card {
+      min-height: 124px; padding: 10px 6px 8px; border-radius: 14px; border: 1.5px solid transparent;
+      background: var(--card-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease, opacity .18s ease;
+    }
+    .gift-card:active { transform: scale(1.06); }
+    .gift-card.selected { border-color: #7778f1; background: rgba(98, 104, 239, .18); }
+    .gift-card.disabled { opacity: .35; pointer-events: none; }
+    .gift-card .card-name { font-size: 12px; }
+    .gift-card .card-value { font-size: 13px; }
+    .gift-sheet-done {
+      width: 100%; min-height: 44px; border-radius: 14px;
+      background: linear-gradient(110deg, var(--accent-a), var(--accent-b));
+      box-shadow: 0 4px 12px rgba(104,92,238,.23), inset 0 1px 1px rgba(255,255,255,.22);
+      color: #fff; font-size: 15px; font-weight: 1000;
+    }
+
+    /* ===== History ===== */
+    .history-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 14px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; height: 40px; padding: 0 16px; border-radius: 20px;
+      border: 1.5px solid var(--line); background: var(--card); color: #c8cde4;
+      font-size: 15px; font-weight: 950; white-space: nowrap;
+    }
+    .chip.active { border-color: transparent; color: #fff; background: linear-gradient(110deg, var(--accent-a), var(--accent-b)); }
+    .hist-list { display: grid; gap: 8px; }
+    .hist-row {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+      padding: 12px; border-radius: 18px; background: var(--card);
+    }
+    .hist-ico {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--card-2);
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .hist-ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .hist-title { display: block; font-size: 16px; font-weight: 950; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hist-sub { display: block; font-size: 13px; color: var(--muted); font-weight: 800; margin-top: 2px; }
+    .hist-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .hist-amt { font-size: 16px; font-weight: 1000; display: flex; align-items: center; gap: 4px; }
+    .hist-amt .star { font-size: 15px; }
+    .hist-amt.plus { color: #7ddc9a; }
+    .hist-amt.minus { color: #ff8f8f; }
+    .hist-time { font-size: 12px; color: var(--muted); font-weight: 800; }
+
+    /* ===== Profile ===== */
+    .profile-view h1 { margin-bottom: 12px; }
+    .profile-actions { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+    .profile-action {
+      transition: background .28s ease, color .28s ease, border-color .28s ease, transform .2s ease, box-shadow .28s ease;
+      min-width: 0; min-height: var(--btn-h); padding: 0 6px; border-radius: 24px;
+      border: 1.5px solid var(--line); background: var(--card);
+      font-size: 16px; font-weight: 950; white-space: nowrap;
+    }
+    .profile-action.primary {
+      border-color: transparent; background: linear-gradient(110deg, var(--accent-a), var(--accent-b));
+      box-shadow: 0 7px 22px rgba(104,92,238,.18), inset 0 1px 1px rgba(255,255,255,.22);
+    }
+    .profile-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+    .profile-method {
+      transition: background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .2s ease;
+      color: #b7bdd8; min-height: var(--btn-h); border-radius: 24px;
+      border: 1.5px solid var(--line); background: var(--card); font-size: 16px; font-weight: 950;
+    }
+    .profile-method.active {
+      color: #fff; background: linear-gradient(110deg, var(--accent-a), var(--accent-b));
+      border-color: transparent; box-shadow: 0 6px 18px rgba(104,92,238,.16), inset 0 1px 1px rgba(255,255,255,.2);
+    }
+    .profile-method:active, .profile-action:active, .amount:active { transform: scale(1.06); }
+    .nft-instructions {
+      display: none; min-height: 320px; padding: 18px 16px; border-radius: var(--radius-lg);
+      border: 2px solid #505a9b; background: var(--card);
+    }
+    .nft-instructions.visible { display: block; animation: nftPanelIn .28s ease both; }
+    @keyframes nftPanelIn { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .nft-step { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 16px; }
+    .step-number {
+      width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+      background: #29365c; color: #8062f1; font-size: 28px; line-height: 1; font-weight: 950;
+    }
+    .step-copy h2 { margin: 2px 0 4px; color: #fff; font-size: 20px; line-height: 1.12; font-weight: 950; }
+    .step-copy p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.38; font-weight: 850; }
+    .topup-card, .withdraw-card { padding: 16px; border-radius: var(--radius-lg); border: 1.5px solid var(--line); background: var(--card); }
+    .withdraw-card { display: none; }
+    .withdraw-card.visible { display: block; animation: nftPanelIn .28s ease both; }
+    .topup-title { margin: 0 0 12px; font-size: 19px; font-weight: 950; }
+    .withdraw-card p { margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.38; font-weight: 850; }
+    .amounts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .amount {
+      transition: background .25s ease, border-color .25s ease, color .25s ease, transform .18s ease;
+      min-height: 40px; padding: 0 4px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--card); font-size: 14px; font-weight: 950; white-space: nowrap;
+    }
+    .amount.selected {
+      border-color: #7778f1; color: #fff;
+      background: linear-gradient(120deg, rgba(98,104,239,.28), rgba(121,89,232,.24));
+    }
+    .field {
+      display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 14px;
+      border: 1.5px solid var(--line); border-radius: 18px; background: #1e2236;
+      user-select: text; -webkit-user-select: text;
+    }
+    .field .star { font-size: 24px; }
+    .field-input {
+      width: 100%; min-width: 0; border: 0; outline: 0; background: transparent;
+      color: var(--white); font-size: 24px; font-weight: 950; user-select: text; -webkit-user-select: text;
+    }
+    .field-all {
+      min-height: 40px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: #282e49; font-size: 14px; font-weight: 950; white-space: nowrap;
+    }
+    .charge-copy { margin: 10px 2px 12px; font-size: 15px; line-height: 1.32; font-weight: 900; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .topup-submit {
+      width: 100%; min-height: var(--btn-h); border-radius: 18px;
+      background: linear-gradient(110deg, var(--accent-a), var(--accent-b));
+      box-shadow: 0 8px 25px rgba(104,92,238,.23), inset 0 1px 1px rgba(255,255,255,.22);
+      font-size: 17px; font-weight: 950;
+    }
+    .stars-note { margin: 12px 0 0; color: var(--white); font-size: 14px; line-height: 1.35; font-weight: 900; }
+    .section-gap { margin-top: 12px; }
+
+    /* ===== Фиксированные элементы: слой GPU, без margin:auto ===== */
+    .dock {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding: 0 0 max(8px, env(safe-area-inset-bottom));
+      pointer-events: none;
+      /* No transform/will-change: avoids fixed-layer jumps while scrolling on mobile. */
+    }
+    .bottom-nav {
+      pointer-events: auto;
+      position: relative;
+      width: min(calc(100% - 28px), 532px);
+      height: var(--nav-h);
+      min-height: var(--nav-h);
+      padding: 4px;
+      flex: 0 1 auto;
+      border-radius: 36px; border: 2px solid #505a9b;
+      background: #252c4c;
+      display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 3px;
+    }
+    .nav-indicator {
+      position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 40px;
+      background: linear-gradient(135deg, #59629e, #4b568d);
+      pointer-events: none;
+    }
+    .bottom-nav.ready .nav-indicator {
+      transition: transform .38s cubic-bezier(.22,.8,.25,1), width .38s cubic-bezier(.22,.8,.25,1);
+    }
+    .nav-item {
+      position: relative; min-width: 0; height: 100%; border-radius: 40px; background: transparent; color: #b7bdd8;
+      font-size: 16px; font-weight: 950; white-space: nowrap;
+      transition: color .28s ease, transform .18s ease;
+    }
+    .nav-item.active { color: #fff; }
+
+    .inv-dock {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 6;
+      padding-bottom: calc(var(--nav-h) + 14px + max(8px, env(safe-area-inset-bottom)));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .inv-bar {
+      pointer-events: auto;
+      width: min(calc(100% - 28px), 532px);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px;
+      border-radius: 26px; border: 2px solid var(--line);
+      background: #1d2134; box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    }
+    .inv-bar button {
+      min-height: var(--btn-h); border-radius: 18px; font-size: 16px; font-weight: 950; color: #fff;
+      display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    }
+    .inv-bar .ib-ghost { background: #2e3554; }
+    .inv-bar .ib-primary { background: linear-gradient(110deg, var(--accent-a), var(--accent-b)); }
+
+    .toast {
+      position: fixed; z-index: 40; left: 50%; bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px); opacity: 0; pointer-events: none; padding: 11px 17px;
+      border: 1px solid #424b79; border-radius: 16px; background: #272d49; color: white;
+      font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: .22s ease; white-space: nowrap;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (min-width: 600px) {
+      .app { padding-left: 24px; padding-right: 24px; }
+      main { padding-top: 45px; }
+    }
+    @media (max-width: 365px) {
+      .app { padding-left: 12px; padding-right: 12px; }
+      .balance { min-width: 66px; padding: 0 9px; }
+      .deposit { padding: 0 11px; }
+      .action, .profile-action, .profile-method { font-size: 14px; }
+      .nav-item { font-size: 14px; }
+      .inv-grid, .cat-grid { gap: 8px; }
+      .inv-card, .cat-card { min-height: 152px; }
+      .pack-name { font-size: 20px; }
+    }
+    /* ===== Игры: картинки вместо градиента ===== */
+  .game-card, .game-card.packs-card { background: #23283e center / cover no-repeat; box-shadow: none; overflow: hidden; }
+  .game-card { background-image: url('assets/games/upgrade.png'); }
+  .game-card.packs-card { background-image: url('assets/games/packs.png'); }
+  .game-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(10,12,24,.85)); }
+  .game-card-title { position: relative; }
+
+  /* ===== Апгрейд ===== */
+  .app.upgrade-mode { padding-left: 11px; padding-right: 11px; }
+  .upgrade-view.visible { position: relative; justify-content: flex-start; gap: 8px; }
+  .app.upgrade-mode main { padding-top: 4px; }
+  .upgrade-header { position: absolute; left: 6px; right: 6px; top: 4px; z-index: 3; pointer-events: none; }
+  .upgrade-header button { pointer-events: auto; }
+  .upgrade-wheel-wrap { width: min(72vw, 37svh, 290px); }
+  .upgrade-center { width: 59%; height: 59%; }
+  .upgrade-center.has-target .upgrade-center-label { display: none; }
+  .upgrade-center .gi-lg { --gs: min(27vw, 14svh, 108px); }
+  .upgrade-plus { border-color: #97814a; color: #ffd45a; box-shadow: 0 0 18px rgba(255,201,60,.18); }
+  .upgrade-pointer { bottom: 6.3%; width: 9.8%; height: auto; aspect-ratio: 28 / 24; filter: drop-shadow(0 0 6px rgba(255,214,90,.8)); }
+
+  .upgrade-chance { display: flex; justify-content: center; align-items: baseline; gap: 10px; font-size: 15px; color: #c8cbdd; }
+  .upgrade-chance span { margin: 0; font-size: 31px; color: #ffc93c; text-shadow: 0 0 18px rgba(255,201,60,.35); }
+
+  .upgrade-slots { position: relative; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .upgrade-slot { min-height: 84px; padding: 10px 12px; gap: 4px; border-radius: 18px; background: #23273f; border-color: #2e3454; justify-content: flex-start; min-width: 0; }
+  .upgrade-slot-head { font-size: 12px; color: #9ba0ba; }
+  .upgrade-slot-body { flex: 1; gap: 8px; }
+  .upgrade-slot-badge { width: 32px; height: 32px; flex-basis: 32px; }
+  .upgrade-slot-title { font-size: 15px; }
+  .upgrade-slot-sub { font-size: 12px; color: #9ba0ba; }
+  .upgrade-slot.filled .upgrade-slot-sub { display: none; }
+  .upgrade-slot.filled .upgrade-slot-badge { width: 40px; height: 40px; flex-basis: 40px; border: 0; background: none; }
+  .upgrade-slot .upgrade-slot-badge .gi-xs { --gs: 40px; }
+  #pickTargetSlot.filled { border-color: #f2b416; box-shadow: 0 0 14px rgba(242,180,22,.3); }
+  .upgrade-arrow-dot { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 30px; height: 30px; border-radius: 50%; background: #1b1e31; border: 1.5px solid #2e3454; display: grid; place-items: center; font-size: 16px; pointer-events: none; }
+
+  .upgrade-mult-row { gap: 10px; }
+  .upgrade-mult-badge { height: 36px; min-width: 66px; justify-content: center; background: linear-gradient(#f7dc86, #e9c25a); box-shadow: 0 0 0 3px #252940; }
+  .upgrade-mult-badge .star { filter: brightness(0); opacity: .85; }
+  .upgrade-slider { height: 13px; border: 1px solid #2e3454; background: #252940; }
+  .upgrade-slider::-webkit-slider-thumb { width: 31px; height: 31px; background: #6e7185; border: 5px solid #393d54; }
+  .upgrade-slider::-moz-range-thumb { width: 21px; height: 21px; background: #6e7185; border: 5px solid #393d54; }
+
+  .target-strip { display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; margin: 0 -11px; padding: 2px 11px; }
+  .target-strip::-webkit-scrollbar { display: none; }
+  .target-card { flex: 0 0 58px; height: 70px; border-radius: 14px; border: 1.5px solid #2e3454; background: #1f2338; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; font-size: 12px; font-weight: 950; }
+  .target-card .gi-sm { --gs: 34px; }
+  .target-card.selected { border-color: #f2b416; color: #ffc93c; box-shadow: 0 0 12px rgba(242,180,22,.3); }
+  .upgrade-hint-bar { min-height: 46px; background: #23273f; color: #8f94ad; font-size: 14px; }
+
+  .upgrade-submit, .upgrade-submit.blocked { min-height: 60px; border: 0; background: linear-gradient(#80692f, #77591a); }
+  .upgrade-submit.ready { background: linear-gradient(#ffd54a, #f0ad06); box-shadow: 0 8px 24px rgba(240,173,6,.3); }
+  .upgrade-submit-main { font-size: 20px; color: #191713; }
+  .upgrade-submit-sub, .upgrade-submit.ready .upgrade-submit-sub { color: #382d14; font-size: 12px; }
+  .upgrade-submit .menu-up { filter: brightness(0); opacity: .85; }
+  
+    /* Spring-like press feedback: elements grow slightly instead of shrinking. */
+    .deposit, .action, .nav-item, .icon-btn, .game-card, .pack-card,
+    .upgrade-submit, .cat-card, .gift-card,
+    .profile-method, .profile-action, .amount {
+      transition-property: transform, filter, background-color;
+      transition-duration: .42s, .25s, .25s;
+      transition-timing-function: cubic-bezier(.34, 1.56, .64, 1), ease, ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+</style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <header class="topbar">
+      <button class="brand" id="brandHomeBtn" type="button" aria-label="На главную"><span class="ez">Ez</span><span class="drop">Drop</span></button>
+      <div class="top-actions">
+        <div class="balance" aria-label="Баланс звёзд">
+          <img class="star" src="assets/menu/star.png" alt=""><span id="topBalanceValue">0</span>
+        </div>
+        <button class="deposit" id="depositBtn" type="button">Пополнить</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="games-view" id="gamesView">
+        <h1>Игры</h1>
+        <div class="games-grid">
+          <button class="game-card" type="button" id="openUpgradeBtn">
+            <span class="game-card-title">Апгрейд</span>
+          </button>
+          <button class="game-card packs-card" type="button" id="openPacksBtn">
+            <span class="game-card-title">Паки</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="packs-view" id="packsView">
+        <div class="packs-top">
+          <button class="icon-btn" type="button" id="packsBackBtn" aria-label="Назад">
+            <img class="menu-img menu-back" src="assets/menu/arrowback.png" alt="">
+          </button>
+        </div>
+        <h1>Паки</h1>
+        <p class="subtitle">Открывай пак: три слота крутятся, а что выпало, можно забрать или продать.</p>
+        <div class="packs-grid" id="packsGrid"></div>
+      </section>
+
+      <section class="upgrade-view" id="upgradeView">
+        <div class="upgrade-header">
+          <div class="upgrade-header-left">
+            <button class="icon-btn" type="button" id="upgradeBackBtn" aria-label="Назад">
+              <img class="menu-img menu-back" src="assets/menu/arrowback.png" alt="">
+            </button>
+            <button class="icon-btn" type="button" id="upgradeSoundBtn" aria-label="Звук"><img class="sound-icon" src="assets/menu/volume_on.png" data-alt-src="menu/volume_on.png" alt=""></button>
+          </div>
+          <div class="upgrade-header-right">
+            <button class="shield-btn" type="button" id="upgradeCheckBtn" aria-label="Быстрый выбор">
+              <svg width="22" height="24" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+                <path d="M12 2L3 5.8V12.2C3 17.8 6.8 22.8 12 24.2C17.2 22.8 21 17.8 21 12.2V5.8L12 2Z" stroke="#eef0fb" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M8.5 13L11 15.5L15.8 10.5" stroke="#eef0fb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="info-btn" type="button" id="upgradeInfoBtn" aria-label="Информация">i</button>
+          </div>
+        </div>
+
+        <div class="upgrade-wheel-wrap">
+          <svg class="upgrade-ring" id="upgradeRing" viewBox="0 0 360 360" aria-hidden="true">
+            <defs>
+              <linearGradient id="orangeArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff770d"/>
+                <stop offset="48%" stop-color="#ffe6b3"/>
+                <stop offset="100%" stop-color="#ff6a00"/>
+              </linearGradient>
+              <filter id="orangeGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <circle cx="180" cy="180" r="144" fill="#181c30" stroke="#262c4a" stroke-width="34"></circle>
+            <circle cx="180" cy="180" r="126" fill="none" stroke="#333b61" stroke-width="1.6"></circle>
+            <g filter="url(#orangeGlow)">
+              <circle id="arcLeft" cx="180" cy="180" r="144" fill="none" stroke="url(#orangeArcGrad)" stroke-width="34" stroke-dasharray="0 905" transform="rotate(90 180 180)"></circle>
+              <g transform="translate(360 0) scale(-1 1)">
+                <circle id="arcRight" cx="180" cy="180" r="144" fill="none" stroke="url(#orangeArcGrad)" stroke-width="34" stroke-dasharray="0 905" transform="rotate(90 180 180)"></circle>
+              </g>
+            </g>
+            <g id="upgradeTicks"></g>
+          </svg>
+          <div class="upgrade-pointer-orbit" id="upgradePointerOrbit">
+            <svg class="upgrade-pointer" viewBox="0 0 28 24" aria-hidden="true">
+              <path d="M14 2L26 22H2Z" fill="#ff9224" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <button class="upgrade-center" id="upgradeCenterBtn" type="button">
+            <span id="upgradeCenterIcon" hidden></span>
+            <span class="upgrade-plus" id="upgradeCenterPlus">+</span>
+            <span class="upgrade-center-label" id="upgradeCenterLabel">Выберите цель</span>
+          </button>
+        </div>
+
+        <div class="upgrade-chance">Шанс улучшения <span id="upgradeChanceValue">0 %</span></div>
+
+        <div class="upgrade-slots">
+          <button class="upgrade-slot" type="button" id="pickOwnSlot">
+            <span class="upgrade-slot-head">Ваш подарок</span>
+            <span class="upgrade-slot-body">
+              <span class="upgrade-slot-badge" id="ownGiftIcon">+</span>
+              <span>
+                <span class="upgrade-slot-title" id="ownGiftTitle">Выбрать</span>
+                <span class="upgrade-slot-sub" id="ownGiftSub">из инвентаря</span>
+              </span>
+            </span>
+          </button>
+
+          <svg class="upgrade-arrow" viewBox="0 0 30 20" aria-hidden="true">
+            <path d="M2 6.5H16V1.5L28 10L16 18.5V13.5H2Z" fill="#1d2134" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+
+          <button class="upgrade-slot" type="button" id="pickTargetSlot">
+            <span class="upgrade-slot-head">Хочу получить</span>
+            <span class="upgrade-slot-body">
+              <span class="upgrade-slot-badge" id="targetGiftIcon">+</span>
+              <span>
+                <span class="upgrade-slot-title" id="targetGiftTitle">Выбрать</span>
+                <span class="upgrade-slot-sub" id="targetGiftSub">из каталога</span>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="upgrade-mult-row">
+          <span class="upgrade-mult-badge" id="upgradeMultBadge">×3</span>
+          <input class="upgrade-slider" id="upgradeMultSlider" type="range" min="1" max="20" step="0.01" value="3" aria-label="Множитель">
+        </div>
+
+        <button class="upgrade-hint-bar" type="button" id="upgradeHintBtn">Добавьте подарок из инвентаря</button>
+
+        <button class="upgrade-submit" type="button" id="upgradeSubmitBtn">
+          <span class="upgrade-spinner" aria-hidden="true"></span>
+          <span class="upgrade-submit-main">
+            <img class="menu-img menu-up" src="assets/menu/arowup.png" alt="">
+            <span id="upgradeSubmitText">Улучшить</span>
+          </span>
+          <span class="upgrade-submit-sub" id="upgradeSubmitSub">выберите подарки для ставки</span>
+        </button>
+      </section>
+
+      <section class="inventory-view" id="inventoryView">
+        <h1>Инвентарь</h1>
+        <p class="subtitle">Выигрыши и покупки падают сюда. Выбери подарки, чтобы вывести или продать.</p>
+
+        <div class="inv-stats">
+          <section class="inventory-count" aria-label="Количество подарков">
+            <span class="label">Подарков</span>
+            <span class="number" id="inventoryCountNum">0</span>
+          </section>
+          <section class="inventory-count" aria-label="Стоимость">
+            <span class="label">Стоимость</span>
+            <span class="number"><span id="inventoryValueNum">0</span> <img class="star" src="assets/menu/star.png" alt=""></span>
+          </section>
+        </div>
+
+        <div class="actions">
+          <button class="action" data-toast="Пока нечего закидывать">Закинуть</button>
+          <button class="action" id="openCatalogBtn">Каталог</button>
+          <button class="action" id="invSelectBtn">Выбрать</button>
+        </div>
+
+        <div class="inv-grid" id="invGrid" hidden></div>
+
+        <section class="empty-state" id="invEmpty">
+          <p>Инвентарь пуст.</p>
+          <p>Выигрывай подарки в играх, покупай в каталоге или положи свои из профиля.</p>
+        </section>
+      </section>
+
+      <section class="profile-view" id="profileView">
+        <h1>Профиль</h1>
+        <div class="profile-actions">
+          <button class="profile-action primary" data-action="topup">Пополнить</button>
+          <button class="profile-action" data-action="withdraw">Вывести</button>
+          <button class="profile-action" id="openHistoryBtn">История</button>
+        </div>
+        <div class="profile-methods">
+          <button class="profile-method" data-method="nft">NFT</button>
+          <button class="profile-method active" data-method="stars">Звёздами</button>
+        </div>
+
+        <section class="nft-instructions" id="nftInstructions">
+          <div class="nft-step">
+            <div class="step-number">1</div>
+            <div class="step-copy">
+              <h2>Выбери NFT</h2>
+              <p>В профиле выбери любой NFT и нажми там на кнопку «передать».</p>
+            </div>
+          </div>
+          <div class="nft-step">
+            <div class="step-number">2</div>
+            <div class="step-copy">
+              <h2>Отправь @akame1</h2>
+              <p>Выбери его в поиске и нажми «подтвердить передачу за 25 звёзд».</p>
+            </div>
+          </div>
+          <div class="nft-step">
+            <div class="step-number">3</div>
+            <div class="step-copy">
+              <h2>Жди NFT</h2>
+              <p>Через некоторое время подарок поступит в инвентарь.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="withdraw-card" id="withdrawCard">
+          <h2 class="topup-title">Вывести подарком</h2>
+          <p>Выбери любой подарок из инвентаря и нажми на вывод. Вывод станет доступен после подключения сервера.</p>
+          <button class="topup-submit" id="chooseInInventory">Выбрать в инвентаре</button>
+        </section>
+
+        <section class="withdraw-card" id="starsWithdrawCard">
+          <h2 class="topup-title">Вывести на счёт NyxGram</h2>
+          <div class="field">
+            <img class="star" src="assets/menu/star.png" alt="">
+            <input class="field-input" id="withdrawStarsInput" type="text" inputmode="numeric" autocomplete="off" value="0" aria-label="Сумма вывода в звёздах">
+            <button class="field-all" id="withdrawAllBtn" type="button">ВСЁ</button>
+          </div>
+          <div class="section-gap"></div>
+          <button class="topup-submit" id="withdrawStarsSubmit" type="button">Вывести</button>
+          <p class="stars-note">Звёзды поступят на счёт NyxGram через некоторое время.</p>
+        </section>
+
+        <section class="topup-card" id="starsTopup">
+          <h2 class="topup-title">Пополнение звёздами</h2>
+          <div class="amounts">
+            <button class="amount" data-amount="100">100</button>
+            <button class="amount selected" data-amount="500">500</button>
+            <button class="amount" data-amount="1000">1К</button>
+            <button class="amount" data-amount="5000">5К</button>
+            <button class="amount" data-amount="10000">10К</button>
+          </div>
+          <div class="field">
+            <img class="star" src="assets/menu/star.png" alt="">
+            <input class="field-input" id="amountValue" type="text" inputmode="numeric" autocomplete="off" value="500" aria-label="Сумма пополнения в звёздах">
+          </div>
+          <p class="charge-copy">С вас спишется <span id="chargeValue">500</span> <img class="star" src="assets/menu/star.png" alt=""> с баланса NyxGram</p>
+          <button class="topup-submit" id="topupStarsSubmit" type="button">Пополнить</button>
+        </section>
+      </section>
+
+      <section class="history-view" id="historyView">
+        <div class="history-top">
+          <button class="icon-btn" type="button" id="historyBackBtn" aria-label="Назад">
+            <img class="menu-img menu-back" src="assets/menu/arrowback.png" alt="">
+          </button>
+        </div>
+        <h1>История</h1>
+        <div class="chips" id="histChips">
+          <button class="chip active" type="button" data-f="all">Все</button>
+          <button class="chip" type="button" data-f="games">Игры</button>
+          <button class="chip" type="button" data-f="balance">Баланс</button>
+          <button class="chip" type="button" data-f="shop">Покупки</button>
+        </div>
+        <div class="hist-list" id="histList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="inv-dock" id="invDock" hidden>
+    <div class="inv-bar">
+      <button class="ib-ghost" id="invWithdrawBtn" type="button">Вывести</button>
+      <button class="ib-primary" id="invSellBtn" type="button">Продать</button>
+    </div>
+  </div>
+
+  <div class="gift-detail-backdrop" id="giftDetailBackdrop" role="dialog" aria-modal="true" aria-label="Подарок в инвентаре">
+    <section class="gift-detail-sheet" id="giftDetailSheet">
+      <button class="gift-detail-close" id="giftDetailClose" type="button" aria-label="Закрыть">×</button>
+      <h2 class="gift-detail-title">Подарок в инвентаре</h2>
+      <div class="gift-detail-art" id="giftDetailArt"></div>
+      <h3 class="gift-detail-name" id="giftDetailName"></h3>
+      <div class="gift-detail-value" id="giftDetailValue"></div>
+      <div class="gift-detail-attrs" id="giftDetailAttrs" hidden></div>
+      <div class="gift-detail-actions">
+        <button class="gift-detail-sell" id="giftDetailSell" type="button">Продать</button>
+        <button class="gift-detail-withdraw" id="giftDetailWithdraw" type="button">Вывести в профиль</button>
+      </div>
+      <p class="gift-detail-note" id="giftDetailNote">Продажа — 95% от текущей цены, звёзды сразу на баланс EzDrop.</p>
+    </section>
+  </div>
+
+  <div class="win-modal-backdrop" id="winModalBackdrop" role="dialog" aria-modal="true">
+    <div class="win-sparkles" aria-hidden="true"></div>
+    <div class="win-modal">
+      <div class="win-gift-box" id="winGiftIcon"></div>
+      <h2 class="win-title">Улучшено</h2>
+      <p class="win-sub" id="winGiftMeta"></p>
+      <div class="win-actions">
+        <button class="win-btn-gold" type="button" id="winUpgradeAgain">Улучшить</button>
+        <button class="win-btn-dark" type="button" id="winSellBtn">Продать</button>
+      </div>
+      <button class="win-claim" type="button" id="winClaimBtn">Забрать в инвентарь</button>
+    </div>
+  </div>
+
+  <div class="pm-backdrop" id="packMenu" role="dialog" aria-modal="true">
+    <div class="pm-sheet">
+      <div class="pm-head">
+        <h2 class="pm-title" id="pmTitle">Пак</h2>
+        <button class="gift-sheet-close" id="pmClose" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <p class="pm-sub" id="pmSub"></p>
+      <div class="pm-slots">
+        <div class="pm-slot"></div>
+        <div class="pm-slot"></div>
+        <div class="pm-slot"></div>
+      </div>
+      <p class="pm-label">Сколько паков открыть</p>
+      <div class="pm-counts" id="pmCounts"></div>
+      <div class="pm-total">
+        <span>Итого</span>
+        <b id="pmTotal"></b>
+      </div>
+      <button class="pm-go" id="pmGo" type="button">Открыть</button>
+    </div>
+  </div>
+
+  <div class="pack-open-backdrop" id="packOpenBackdrop" role="dialog" aria-modal="true">
+    <div class="pack-open" id="packOpenBox">
+      <div class="pack-open-head">
+        <div>
+          <h2 class="pack-open-title" id="packOpenTitle">Пак</h2>
+          <p class="pack-open-sub" id="packOpenSub"></p>
+        </div>
+        <button class="gift-sheet-close pack-open-close" id="packOpenClose" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="reels" id="packReels"></div>
+      <div class="collected" id="packCollected"></div>
+      <div class="pack-results" id="packResults"></div>
+      <div class="pack-actions" id="packActions" hidden>
+        <button class="pk-btn pk-primary" id="packTake" type="button">Забрать всё</button>
+        <button class="pk-btn pk-ghost" id="packSell" type="button">Продать всё</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cat-backdrop" id="catalogBackdrop" role="dialog" aria-modal="true">
+    <div class="cat-sheet">
+      <div class="cat-head">
+        <h2 class="cat-title">Каталог подарков</h2>
+        <button class="cat-close" id="catalogClose" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="cat-scroll">
+        <p class="cat-desc">Оплата с баланса EzDrop: <b><span id="catBalance">0</span> <img class="star" src="assets/menu/star.png" alt=""></b>. Выбирай несколько подарков и покупай разом.</p>
+        <input class="cat-search" id="catSearch" type="text" placeholder="Название" autocomplete="off">
+        <div class="cat-found" id="catFound">Найдено: 0</div>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+      <div class="cat-foot">
+        <button class="cat-buy" id="catBuy" type="button">Выбери подарки</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gift-sheet-backdrop" id="giftSheetBackdrop" role="dialog" aria-modal="true">
+    <div class="gift-sheet">
+      <div class="gift-sheet-head">
+        <h2 class="gift-sheet-title" id="giftSheetTitle">Ставка</h2>
+        <button class="gift-sheet-close" id="giftSheetClose" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <p class="gift-sheet-desc" id="giftSheetDesc"></p>
+      <div class="gift-sheet-grid" id="giftSheetGrid"></div>
+      <button class="gift-sheet-done" id="giftSheetDone" type="button">Готово</button>
+    </div>
+  </div>
+
+  <div class="dock">
+    <nav class="bottom-nav" id="bottomNav" aria-label="Основная навигация">
+      <span class="nav-indicator" aria-hidden="true"></span>
+      <button class="nav-item" data-tab="Игры">Игры</button>
+      <button class="nav-item active" data-tab="Инвентарь">Инвентарь</button>
+      <button class="nav-item" data-tab="Профиль">Профиль</button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    /* ===== Helpers ===== */
+    const STAR_SRC = 'assets/menu/star.png';
+    const starImg = (cls = 'star') => `<img class="${cls}" src="${STAR_SRC}" alt="">`;
+    const fmtStars = (n) => Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+    const price = (n) => `${fmtStars(n)} ${starImg()}`;
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(html) {
+      toast.innerHTML = html;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+    }
+    document.querySelectorAll('[data-toast]').forEach(button => {
+      button.addEventListener('click', () => showToast(button.dataset.toast));
+    });
+
+    /* ===== Assets ===== */
+    const GIFT_DIR = 'assets/gifts/';
+    const MENU_DIR = 'assets/menu/';
+    const SOUNDS = {
+      upgrade: {
+        go: 'assets/sounds/upgrade/go.mp3',
+        win: 'assets/sounds/upgrade/win.mp3',
+        lose: 'assets/sounds/upgrade/lose.mp3'
+      },
+      packs: {
+        go: 'assets/sounds/packs/go.mp3'
+      }
+    };
+
+    // Состояние звука переживает перезагрузку/повторный вход на страницу.
+    const SOUND_STORAGE_KEY = 'ezdrop_sound_enabled';
+    let soundEnabled = true;
+    try {
+      const savedSound = localStorage.getItem(SOUND_STORAGE_KEY);
+      if (savedSound !== null) soundEnabled = savedSound === '1';
+    } catch (e) { /* storage может быть недоступен в приватном режиме */ }
+
+    // Не создаём новый Audio при каждом эффекте: заранее подготавливаем и переиспользуем.
+    const audioCache = new Map();
+    let audioUnlocked = false;
+
+    function getAudio(src) {
+      if (!audioCache.has(src)) {
+        const audio = new Audio();
+        audio.src = src;
+        audio.preload = 'auto';
+        audio.load();
+        audioCache.set(src, audio);
+      }
+      return audioCache.get(src);
+    }
+
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      Object.values(SOUNDS).forEach(group => {
+        Object.values(group).forEach(src => {
+          try { getAudio(src); } catch (e) { /* пропускаем недоступный звук */ }
+        });
+      });
+    }
+
+    // Мобильные браузеры разрешают звук после первого реального действия пользователя.
+    document.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+
+    function playSound(group, name) {
+      if (!soundEnabled) return;
+      const src = SOUNDS[group] && SOUNDS[group][name];
+      if (!src) return;
+      try {
+        const audio = getAudio(src);
+        audio.pause();
+        audio.currentTime = 0;
+        const result = audio.play();
+        if (result && typeof result.catch === 'function') {
+          result.catch(() => {
+            // Повторная попытка будет доступна после следующего действия пользователя.
+            audioUnlocked = false;
+          });
+        }
+      } catch (e) { /* звук необязателен */ }
+    }
+
+    function saveSoundSetting() {
+      try { localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? '1' : '0'); }
+      catch (e) { /* storage может быть недоступен */ }
+    }
+
+    const imageCache = new Map();
+
+    function preloadImage(src) {
+      if (!src || imageCache.has(src)) return imageCache.get(src);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      imageCache.set(src, img);
+      return img;
+    }
+
+    function iconHTML(item, sizeClass) {
+      const src = item.asset || (item.nft ? 'assets/gifts/nft/1.png' : `${GIFT_DIR}${item.id}.png`);
+      preloadImage(src);
+      return `<img class="gi ${sizeClass}${item.nft ? ' nft-icon' : ''}" src="${src}" alt="" loading="eager" decoding="async" data-fb="${item.icon || '★'}">`;
+    }
+
+    function warmAssetCache() {
+      // Маленькие интерфейсные изображения — сразу, чтобы не мигали при открытии экранов.
+      document.querySelectorAll('img[src]').forEach(img => {
+        img.decoding = 'async';
+        if (img.classList.contains('star') || img.classList.contains('menu-img')) {
+          img.loading = 'eager';
+          img.fetchPriority = 'high';
+        } else if (!img.hasAttribute('loading')) {
+          img.loading = 'lazy';
+        }
+        if (img.src) preloadImage(img.getAttribute('src'));
+      });
+
+      // Иконки каталога и изображения паков заранее загружаются в фоне.
+      REGULAR.forEach(item => preloadImage(`${GIFT_DIR}${item.id}.png`));
+      PACKS.forEach(pack => preloadImage(pack.bg));
+      ['1.png','2.png','3.png','4.png','5.png'].forEach(file => preloadImage(`assets/gifts/nft/${file}`));
+      ['assets/games/upgrade.png', 'assets/games/packs.png', 'assets/menu/3.png', 'assets/menu/buy.png', 'assets/menu/sell.png', 'assets/menu/pack.png', 'assets/menu/up.png', 'assets/menu/down.png', 'assets/menu/card.png'].forEach(preloadImage);
+    }
+
+    document.addEventListener('error', (e) => {
+      const img = e.target;
+      if (img.tagName !== 'IMG') return;
+      if (img.dataset.altSrc && !img.dataset.altTried) {
+        img.dataset.altTried = '1';
+        img.src = img.dataset.altSrc;
+        return;
+      }
+      if (!img.dataset.fb) return;
+      const span = document.createElement('span');
+      span.className = `emoji-fb ${[...img.classList].find(c => c.startsWith('gi-')) || ''}`;
+      span.textContent = img.dataset.fb;
+      img.replaceWith(span);
+    }, true);
+
+    /* ===== History ===== */
+    const history = [];
+    const STATE_KEY = 'ezdrop_local_state_v2';
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify({
+          balanceValue, inventory, history: history.slice(0, 250)
+        }));
+      } catch (e) { /* хранилище может быть недоступно */ }
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        balanceValue = Math.max(0, Number(saved.balanceValue) || 0);
+        inventory = Array.isArray(saved.inventory) ? saved.inventory.filter(x => x && typeof x === 'object' && x.id && Number.isFinite(Number(x.value))) : [];
+        history.push(...(Array.isArray(saved.history) ? saved.history.slice(0, 250) : []));
+        uidSeq = inventory.reduce((max, item) => {
+          const n = Number(String(item.uid || '').replace(/^u/, ''));
+          return Number.isFinite(n) ? Math.max(max, n) : max;
+        }, uidSeq);
+      }
+    } catch (e) { /* повреждённые локальные данные не блокируют запуск */ }
+
+    const HIST_ICON = {
+      pack: 'assets/menu/pack.png',
+      buy: 'assets/menu/buy.png',
+      sell: 'assets/menu/sell.png',
+      upgrade_win: 'assets/menu/up.png',
+      upgrade_lose: 'assets/menu/down.png',
+      topup: 'assets/menu/card.png'
+    };
+    const HIST_GROUP = { games: ['pack', 'upgrade'], balance: ['topup', 'withdraw'], shop: ['buy', 'sell'] };
+    let histFilter = 'all';
+
+    function logHistory(kind, title, sub, amount, iconKind = kind) {
+      history.unshift({ ts: Date.now(), kind, iconKind, title, sub, amount });
+      if (currentMainTab === 'История') renderHistory();
+    }
+
+    function fmtTime(ts) {
+      return new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderHistory() {
+      const list = history.filter(h => histFilter === 'all' || (HIST_GROUP[histFilter] || []).includes(h.kind));
+      const box = document.getElementById('histList');
+      box.innerHTML = list.length
+        ? list.map(h => `
+          <div class="hist-row">
+            <span class="hist-ico">${HIST_ICON[h.iconKind] ? `<img src="${HIST_ICON[h.iconKind]}" data-alt-src="${HIST_ICON[h.iconKind].replace('assets/menu/', 'menu/')}" data-fb="${h.kind === 'topup' ? '💳' : h.kind === 'pack' ? '🎁' : h.kind === 'buy' ? '🛍️' : h.kind === 'sell' ? '💰' : '↗️'}" alt="">` : (h.kind === 'withdraw' ? '📤' : '•')}</span>
+            <span style="min-width:0">
+              <span class="hist-title">${h.title}</span>
+              <span class="hist-sub">${h.sub}</span>
+            </span>
+            <span class="hist-right">
+              ${h.amount === null ? '' : `<span class="hist-amt ${h.amount > 0 ? 'plus' : 'minus'}">${h.amount > 0 ? '+' : '−'}${price(Math.abs(h.amount))}</span>`}
+              <span class="hist-time">${fmtTime(h.ts)}</span>
+            </span>
+          </div>`).join('')
+        : `<div class="empty-state"><p>История пуста</p></div>`;
+    }
+
+    document.querySelectorAll('#histChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#histChips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        histFilter = chip.dataset.f;
+        renderHistory();
+      });
+    });
+
+    /* ===== Navigation ===== */
+    const appRoot = document.getElementById('appRoot');
+    const nav = document.getElementById('bottomNav');
+    const navItems = [...document.querySelectorAll('.nav-item')];
+    const indicator = document.querySelector('.nav-indicator');
+
+    function moveIndicator(target) {
+      const navRect = nav.getBoundingClientRect();
+      const itemRect = target.getBoundingClientRect();
+      indicator.style.width = itemRect.width + 'px';
+      indicator.style.transform = `translate3d(${itemRect.left - navRect.left - 4}px, 0, 0)`;
+    }
+
+    let navLocked = false;
+    let currentMainTab = 'Инвентарь';
+    const views = {
+      'Игры': document.getElementById('gamesView'),
+      'Апгрейд': document.getElementById('upgradeView'),
+      'Паки': document.getElementById('packsView'),
+      'Инвентарь': document.getElementById('inventoryView'),
+      'Профиль': document.getElementById('profileView'),
+      'История': document.getElementById('historyView')
+    };
+
+    function switchMainTab(nextTab) {
+      if (!views[nextTab] || nextTab === currentMainTab) return;
+      const incoming = views[nextTab];
+      const outgoing = views[currentMainTab];
+      outgoing.classList.remove('screen-enter', 'visible');
+      outgoing.classList.add('hidden');
+      incoming.classList.remove('hidden');
+      incoming.classList.add('visible');
+      incoming.classList.remove('screen-enter');
+      void incoming.offsetWidth;
+      incoming.classList.add('screen-enter');
+      currentMainTab = nextTab;
+      appRoot.classList.toggle('upgrade-mode', nextTab === 'Апгрейд');
+      if (nextTab === 'История') renderHistory();
+    }
+
+    function setActiveNav(tab) {
+      const item = navItems.find(i => i.dataset.tab === tab);
+      if (!item) return;
+      navItems.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      moveIndicator(item);
+    }
+
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      if (currentMainTab !== 'Игры') switchMainTab('Игры');
+      setActiveNav('Игры');
+    });
+
+    navItems.forEach(button => {
+      button.addEventListener('click', () => {
+        if (navLocked) return;
+        navLocked = true;
+        window.setTimeout(() => { navLocked = false; }, 250);
+        setActiveNav(button.dataset.tab);
+        const nextTab = button.dataset.tab;
+        if (views[nextTab]) switchMainTab(nextTab);
+        else showToast(nextTab + ' — раздел пока не подключён');
+      });
+    });
+
+    document.getElementById('openHistoryBtn').addEventListener('click', () => switchMainTab('История'));
+    document.getElementById('historyBackBtn').addEventListener('click', () => switchMainTab('Профиль'));
+
+    // Деления шкалы апгрейда
+    const ticksGroup = document.getElementById('upgradeTicks');
+    for (let i = 0; i < 96; i++) {
+      const angle = (i * (360 / 96)) * Math.PI / 180;
+      const isCardinal = i % 24 === 0;
+      const isMajor = i % 6 === 0;
+      const r1 = isCardinal ? 156 : (isMajor ? 162 : 166);
+      const r2 = 175;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', (180 + Math.cos(angle) * r1).toFixed(2));
+      line.setAttribute('y1', (180 + Math.sin(angle) * r1).toFixed(2));
+      line.setAttribute('x2', (180 + Math.cos(angle) * r2).toFixed(2));
+      line.setAttribute('y2', (180 + Math.sin(angle) * r2).toFixed(2));
+      line.setAttribute('stroke', isCardinal ? '#9aa3cc' : (isMajor ? '#58628c' : '#353d60'));
+      line.setAttribute('stroke-width', isCardinal ? '3' : (isMajor ? '1.8' : '1.2'));
+      ticksGroup.appendChild(line);
+    }
+
+    /* ===== Data ===== */
+    const REGULAR = [
+      { id: 'bear',    name: 'Мишка',    icon: '🧸', value: 15 },
+      { id: 'heart',   name: 'Сердечко', icon: '💘', value: 15 },
+      { id: 'box',     name: 'Подарок',  icon: '🎁', value: 25 },
+      { id: 'rose',    name: 'Роза',     icon: '🌹', value: 25 },
+      { id: 'cake',    name: 'Тортик',   icon: '🎂', value: 50 },
+      { id: 'bottle',  name: 'Бутылка',  icon: '🍾', value: 50 },
+      { id: 'bouquet', name: 'Букет',    icon: '💐', value: 50 },
+      { id: 'rocket',  name: 'Ракета',   icon: '🚀', value: 50 },
+      { id: 'ring',    name: 'Кольцо',   icon: '💍', value: 100 },
+      { id: 'diamond', name: 'Алмаз',    icon: '💎', value: 100 },
+      { id: 'cup',     name: 'Кубок',    icon: '🏆', value: 100 }
+    ];
+
+    const CATALOG = REGULAR.map(g => ({ ...g }));
+    const ITEM_BASES = Object.fromEntries(REGULAR.map(g => [g.id, g]));
+
+    // Паки. Веса задают относительную частоту обычных подарков.
+    const NFT_FALLBACK = [];
+    const NFT_ITEMS = new Map();
+    function syncNftCatalog() {
+      // Удаляем устаревшие копии NFT и добавляем актуальные объекты из NFT_ITEMS.
+      for (let i = CATALOG.length - 1; i >= 0; i--) {
+        if (String(CATALOG[i].id).startsWith('nft_')) CATALOG.splice(i, 1);
+      }
+      [...NFT_ITEMS.values()].forEach(item => CATALOG.push({ ...item }));
+    }
+    function registerNft(raw) {
+      const file = String(raw.file || raw.image || '1.png');
+      const idNum = Number.parseInt(file, 10) || 1;
+      const item = {
+        id: `nft_${idNum}`, file, name: String(raw.name || `NFT ${idNum}`), icon: '◆',
+        value: Math.max(0, Number(raw.value ?? 200) || 0), nft: true,
+        asset: `assets/gifts/nft/${file}`, number: raw.number ?? idNum,
+        model: String(raw.model || '—'), backdrop: String(raw.backdrop || '—'),
+        pattern: String(raw.pattern || '—')
+      };
+      NFT_ITEMS.set(item.id, item);
+      preloadImage(item.asset);
+      return item;
+    }
+    NFT_FALLBACK.forEach(registerNft);
+    syncNftCatalog();
+    const NFT_ITEM = NFT_ITEMS.get('nft_1');
+    // Дожидаемся JSON перед любым открытием пака: иначе первые призы могли
+    // создаваться из временных fallback-данных (NFT 1 вместо настроенного NFT 2 и т.д.).
+    const NFT_DATA_READY = fetch('nft.json', { cache: 'no-cache' }).then(r => {
+      if (!r.ok) throw new Error('nft.json not found');
+      return r.json();
+    }).then(data => {
+      const list = Array.isArray(data) ? data : (data.nfts || []);
+      if (list.length) {
+        NFT_ITEMS.clear();
+        list.forEach(registerNft);
+        
+        syncNftCatalog();
+      }
+      return true;
+    }).catch(() => {
+      syncNftCatalog();
+      return false;
+    });
+    const STAR_REWARDS = [
+      { id: 'stars_1', name: '1 звезда', icon: '★', value: 1, currency: true, asset: STAR_SRC },
+      { id: 'stars_5', name: '5 звёзд', icon: '★', value: 5, currency: true, asset: STAR_SRC },
+      { id: 'stars_10', name: '10 звёзд', icon: '★', value: 10, currency: true, asset: STAR_SRC }
+    ];
+    const PACKS = [
+      {
+        id: 'start', name: 'Стартовый', price: 50, bg: MENU_DIR + '1.png',
+        drops: [['heart', 30], ['bear', 30], ['rose', 20], ['box', 15], ['cake', 5],
+          ['stars_1', 18], ['stars_5', 10], ['stars_10', 5]]
+      },
+      {
+        id: 'party', name: 'Праздничный', price: 120, bg: MENU_DIR + '2.png',
+        drops: [['bear', 14], ['heart', 14], ['rose', 14], ['cake', 14], ['bottle', 10], ['bouquet', 10], ['rocket', 8], ['box', 6], ['ring', 4], ['diamond', 3], ['cup', 3]]
+      },
+      {
+        id: 'rooster', name: 'Петушиный пак', price: 333, bg: 'assets/menu/3.png',
+        drops: [['bear', 14], ['heart', 14], ['rose', 14], ['cake', 14], ['bottle', 10], ['bouquet', 10], ['rocket', 8], ['box', 6], ['ring', 4], ['diamond', 3], ['cup', 3], ['nft_1', 1], ['nft_2', 1], ['nft_3', 1], ['nft_4', 1], ['nft_5', 1]]
+      }
+    ];
+    const PACK_COUNTS = [1, 2, 3, 5, 10];
+
+    // Подогреваем кэш после объявления списка подарков и паков.
+    warmAssetCache();
+
+    // Ровно 20% открытий направлены в окуп; остальные 80% — неокупные исходы.
+    const PACK_OUTCOMES = [
+      { key: 'profit', w: 20 },
+      { key: 'near',   w: 40 },
+      { key: 'loss',   w: 40 }
+    ];
+
+    function matchesOutcome(key, sum, price) {
+      if (key === 'profit') return sum >= price;
+      if (key === 'near') return sum < price && sum >= price * 0.7;
+      return sum < price * 0.7;
+    }
+
+    function weightedPick(list) {
+      const total = list.reduce((s, x) => s + x.w, 0);
+      let r = Math.random() * total;
+      for (const x of list) {
+        r -= x.w;
+        if (r < 0) return x;
+      }
+      return list[list.length - 1];
+    }
+
+    function rollItem(baseId) {
+      if (NFT_ITEMS.has(baseId)) return { ...NFT_ITEMS.get(baseId) };
+      const star = STAR_REWARDS.find(g => g.id === baseId);
+      if (star) return { ...star };
+      const base = ITEM_BASES[baseId];
+      return { id: base.id, name: base.name, icon: base.icon, value: base.value };
+    }
+
+    function rollRandomNft() {
+      const all = [...NFT_ITEMS.values()];
+      return all.length ? { ...all[Math.floor(Math.random() * all.length)] } : null;
+    }
+
+    function randomPoolItem() {
+      const bases = Object.values(ITEM_BASES);
+      return rollItem(bases[Math.floor(Math.random() * bases.length)].id);
+    }
+
+    function rollFromDrops(pack, allowNft = false) {
+      const drops = pack.drops.filter(([id]) => !id.startsWith('nft_') || allowNft);
+      const total = drops.reduce((sum, [, weight]) => sum + weight, 0);
+      let r = Math.random() * total;
+      for (const [baseId, weight] of drops) {
+        r -= weight;
+        if (r < 0) return rollItem(baseId);
+      }
+      return rollItem(drops[drops.length - 1][0]);
+    }
+
+    function rollPackResults(pack) {
+      const outcome = weightedPick(PACK_OUTCOMES).key;
+      // Для «Петушиного» окуп возможен только с NFT, поэтому NFT участвует
+      // в выборке исключительно в прибыльной ветке.
+      if (pack.id === 'rooster' && outcome === 'profit' && NFT_ITEMS.size) {
+        // NFT находится в общем пуле с небольшим весом; при цене 333 окуп
+        // всё равно возможен только в том случае, если NFT попал в барабаны.
+        for (let attempt = 0; attempt < 180; attempt++) {
+          const candidate = [rollFromDrops(pack, true), rollFromDrops(pack, true), rollFromDrops(pack, true)];
+          const sum = candidate.reduce((total, item) => total + item.value, 0);
+          if (matchesOutcome('profit', sum, pack.price)) return candidate;
+        }
+        return [rollRandomNft(), rollItem('ring'), rollItem('diamond')];
+      }
+
+      // NFT первого пака: 2% на одно открытие (10% от 20% прибыльных исходов).
+      if (pack.id === 'start' && outcome === 'profit' && NFT_ITEMS.size && Math.random() < 0.10) {
+        return [rollRandomNft(), rollFromDrops(pack), rollFromDrops(pack)];
+      }
+
+      for (let attempt = 0; attempt < 180; attempt++) {
+        const candidate = [rollFromDrops(pack), rollFromDrops(pack), rollFromDrops(pack)];
+        const sum = candidate.reduce((total, item) => total + item.value, 0);
+        if (matchesOutcome(outcome, sum, pack.price)) return candidate;
+      }
+      // Безопасные резервные комбинации сохраняют выбранную категорию окупа.
+      if (pack.id === 'start') {
+        if (outcome === 'profit') return [rollItem('cake'), rollItem('cake'), rollItem('cake')];
+        if (outcome === 'near') return [rollItem('heart'), rollItem('heart'), rollItem('stars_5')];
+        return [rollItem('heart'), rollItem('bear'), rollItem('stars_1')];
+      }
+      if (pack.id === 'rooster') {
+        if (outcome === 'profit' && NFT_ITEMS.size) return [rollRandomNft(), rollItem('ring'), rollItem('diamond')];
+        if (outcome === 'profit') return [rollItem('ring'), rollItem('diamond'), rollItem('cup')];
+        if (outcome === 'near') return [rollItem('cup'), rollItem('diamond'), rollItem('ring')];
+        return [rollItem('heart'), rollItem('bear'), rollItem('rose')];
+      }
+      if (outcome === 'profit') return [rollItem('ring'), rollItem('diamond'), rollItem('cup')];
+      if (outcome === 'near') return [rollItem('cake'), rollItem('cake'), rollItem('heart')];
+      return [rollItem('heart'), rollItem('bear'), rollItem('rose')];
+    }
+
+    /* ===== Inventory state ===== */
+    let inventory = [];
+    let uidSeq = 0;
+    function makeUid() { uidSeq += 1; return 'u' + uidSeq; }
+    function makeItem(g) {
+      return { uid: makeUid(), id: g.id, file: g.file || null, name: g.name, icon: g.icon, value: g.value, nft: !!g.nft, currency: !!g.currency, asset: g.asset || null, number: g.number ?? null, model: g.model || null, backdrop: g.backdrop || null, pattern: g.pattern || null };
+    }
+    function sellPrice(value) { return Math.floor(value * 0.95); }
+
+    let ownGift = null;
+    let targetGift = null;
+    let upgradeMult = 3;
+    let upgradeSpinning = false;
+    let pointerAngle = 0;
+    let balanceValue = 0;
+    let lastWonGift = null;
+
+    const upgradePointerOrbit = document.getElementById('upgradePointerOrbit');
+    const upgradeChanceValue = document.getElementById('upgradeChanceValue');
+    const upgradeCenterBtn = document.getElementById('upgradeCenterBtn');
+    const upgradeCenterIcon = document.getElementById('upgradeCenterIcon');
+    const upgradeCenterPlus = document.getElementById('upgradeCenterPlus');
+    const upgradeCenterLabel = document.getElementById('upgradeCenterLabel');
+    const upgradeMultSlider = document.getElementById('upgradeMultSlider');
+    const upgradeMultBadge = document.getElementById('upgradeMultBadge');
+    const upgradeHintBtn = document.getElementById('upgradeHintBtn');
+    const upgradeSubmitBtn = document.getElementById('upgradeSubmitBtn');
+    const upgradeSubmitText = document.getElementById('upgradeSubmitText');
+    const upgradeSubmitSub = document.getElementById('upgradeSubmitSub');
+    const arcLeft = document.getElementById('arcLeft');
+    const arcRight = document.getElementById('arcRight');
+
+    /* ===== Дуга шанса: растёт из нижней точки в обе стороны ===== */
+    const ARC_CIRC = 2 * Math.PI * 144;
+    let arcShown = 0;
+    let arcToken = 0;
+
+    function applyArc(v) {
+      const half = (v / 100) * ARC_CIRC / 2;
+      const dash = `${half.toFixed(1)} ${ARC_CIRC.toFixed(1)}`;
+      arcLeft.setAttribute('stroke-dasharray', dash);
+      arcRight.setAttribute('stroke-dasharray', dash);
+    }
+
+    function setArcPercent(pct, animate = true) {
+      const token = ++arcToken;
+      const from = arcShown;
+      const duration = animate ? 450 : 0;
+      let start = null;
+      function step(t) {
+        if (token !== arcToken) return;
+        if (start === null) start = t;
+        const p = duration ? Math.min(1, (t - start) / duration) : 1;
+        const eased = 1 - Math.pow(1 - p, 3);
+        arcShown = from + (pct - from) * eased;
+        applyArc(arcShown);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function formatMult(val) {
+      return Number(val).toFixed(2).replace('.', ',').replace(/,00$/, '');
+    }
+
+    function isUpgradeBlocked() {
+      return Boolean(ownGift && targetGift && ownGift.value > targetGift.value);
+    }
+
+    function calcChance() {
+      if (!ownGift || !targetGift || targetGift.value <= ownGift.value) return 0;
+      return Math.max(1, Math.min(80, Math.round(80 * ownGift.value / targetGift.value)));
+    }
+
+    function syncBalanceUI() {
+      document.getElementById('topBalanceValue').textContent = fmtStars(balanceValue);
+      document.getElementById('inventoryCountNum').textContent = String(inventory.length);
+      document.getElementById('inventoryValueNum').textContent = fmtStars(inventory.reduce((s, i) => s + i.value, 0));
+    }
+
+    /* ===== Inventory with selection ===== */
+    let invSelectMode = false;
+    const invSelected = new Set();
+
+    function selectedItems() {
+      return inventory.filter(i => invSelected.has(i.uid));
+    }
+
+    function syncInvBar() {
+      const sel = selectedItems();
+      const sum = sel.reduce((s, i) => s + sellPrice(i.value), 0);
+      const dock = document.getElementById('invDock');
+      const withdrawBtn = document.getElementById('invWithdrawBtn');
+      const sellBtn = document.getElementById('invSellBtn');
+      const selectBtn = document.getElementById('invSelectBtn');
+
+      dock.hidden = !invSelectMode;
+      withdrawBtn.textContent = sel.length ? `Вывести (${sel.length})` : 'Вывести';
+      withdrawBtn.disabled = !sel.length;
+      sellBtn.innerHTML = sel.length ? `Продать за ${price(sum)}` : 'Продать';
+      sellBtn.disabled = !sel.length;
+      selectBtn.textContent = invSelectMode ? 'Отмена' : 'Выбрать';
+      selectBtn.classList.toggle('active-mode', invSelectMode);
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById('invGrid');
+      const empty = document.getElementById('invEmpty');
+      grid.innerHTML = '';
+      inventory.forEach(item => {
+        const isSel = invSelected.has(item.uid);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'inv-card' + (invSelectMode ? ' selectable' : '') + (isSel ? ' selected' : '');
+        card.innerHTML = `
+          <span class="check">${isSel ? '✓' : ''}</span>
+          ${iconHTML(item, 'gi-md')}
+          <span class="card-name">${item.name}</span>
+          <span class="card-value">${price(item.value)}</span>`;
+        card.addEventListener('click', () => {
+          if (invSelectMode) {
+            if (invSelected.has(item.uid)) invSelected.delete(item.uid);
+            else invSelected.add(item.uid);
+            renderInventory();
+            return;
+          }
+          openGiftDetail(item.uid);
+        });
+        grid.appendChild(card);
+      });
+      grid.hidden = inventory.length === 0;
+      empty.hidden = inventory.length > 0;
+      syncInvBar();
+      syncBalanceUI();
+      renderUpgradeSlots();
+    }
+
+    let detailGiftUid = null;
+    function openGiftDetail(uid) {
+      const item = inventory.find(g => g.uid === uid);
+      if (!item) return;
+      detailGiftUid = uid;
+      const art = document.getElementById('giftDetailArt');
+      art.innerHTML = iconHTML(item, 'gift-detail-image');
+      const img = art.querySelector('img');
+      img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'cover';
+      const title = item.nft ? `${item.name} #${item.number || '—'}` : item.name;
+      document.getElementById('giftDetailName').textContent = title;
+      document.getElementById('giftDetailValue').innerHTML = `${fmtStars(item.value)} <img class="star" src="${STAR_SRC}" alt="★">`;
+      const attrs = document.getElementById('giftDetailAttrs');
+      if (item.nft) {
+        attrs.hidden = false;
+        attrs.innerHTML = [item.model, item.backdrop, item.pattern].filter(Boolean).map(v => `<span>${escapeHtml(v)}</span>`).join('');
+      } else {
+        attrs.hidden = true;
+        attrs.innerHTML = '';
+      }
+      document.getElementById('giftDetailSell').innerHTML = `Продать ${fmtStars(sellPrice(item.value))} <img class="star" src="${STAR_SRC}" alt="★" style="width:25px;height:25px;vertical-align:middle">`;
+      document.getElementById('giftDetailNote').textContent = 'Продажа — 95% от текущей цены, звёзды сразу на баланс EzDrop.';
+      document.getElementById('giftDetailBackdrop').classList.add('open');
+      document.body.dataset.previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeGiftDetail() {
+      document.getElementById('giftDetailBackdrop').classList.remove('open');
+      document.body.style.overflow = document.body.dataset.previousOverflow || '';
+      delete document.body.dataset.previousOverflow;
+      detailGiftUid = null;
+    }
+    document.getElementById('giftDetailClose').addEventListener('click', closeGiftDetail);
+    document.getElementById('giftDetailBackdrop').addEventListener('click', e => { if (e.target.id === 'giftDetailBackdrop') closeGiftDetail(); });
+    document.getElementById('giftDetailSell').addEventListener('click', () => {
+      const item = inventory.find(g => g.uid === detailGiftUid);
+      if (!item) return closeGiftDetail();
+      const amount = sellPrice(item.value);
+      balanceValue += amount;
+      inventory = inventory.filter(g => g.uid !== detailGiftUid);
+      invSelected.delete(detailGiftUid);
+      closeGiftDetail(); renderInventory();
+      logHistory('sell', 'Продажа подарка', item.name, amount);
+      showToast(`Продано за ${price(amount)}`);
+    });
+    document.getElementById('giftDetailWithdraw').addEventListener('click', () => {
+      const item = inventory.find(g => g.uid === detailGiftUid);
+      if (!item) return closeGiftDetail();
+      showToast('Вывод подарков пока не подключён. Подарок остался в инвентаре.');
+    });
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+    function toggleInvSelect(force) {
+      invSelectMode = typeof force === 'boolean' ? force : !invSelectMode;
+      if (!invSelectMode) invSelected.clear();
+      renderInventory();
+    }
+
+    function removeSelected() {
+      inventory = inventory.filter(i => !invSelected.has(i.uid));
+      if (ownGift && ownGift.uid && !inventory.includes(ownGift)) ownGift = null;
+      const n = invSelected.size;
+      invSelected.clear();
+      invSelectMode = false;
+      renderInventory();
+      updateUpgradeUI();
+      return n;
+    }
+
+    document.getElementById('invSelectBtn').addEventListener('click', () => {
+      if (!invSelectMode && !inventory.length) {
+        showToast('У тебя пока нет подарков');
+        return;
+      }
+      toggleInvSelect();
+    });
+
+    document.getElementById('invSellBtn').addEventListener('click', () => {
+      const sel = selectedItems();
+      if (!sel.length) return;
+      const total = sel.reduce((s, i) => s + sellPrice(i.value), 0);
+      balanceValue += total;
+      const n = removeSelected();
+      logHistory('sell', 'Продажа', `${n} шт.`, total);
+      showToast(`Продано за ${price(total)}`);
+    });
+
+    document.getElementById('invWithdrawBtn').addEventListener('click', () => {
+      if (!selectedItems().length) return;
+      const n = removeSelected();
+      logHistory('withdraw', 'Вывод подарков', `${n} шт.`, null);
+      showToast(`Заявка на вывод: ${n} шт. отправлена`);
+    });
+
+    /* ===== Upgrade UI ===== */
+    function renderUpgradeSlots() {
+      document.getElementById('ownGiftIcon').innerHTML = ownGift ? iconHTML(ownGift, 'gi-xs') : '+';
+      document.getElementById('ownGiftTitle').innerHTML = ownGift ? price(ownGift.value) : 'Выбрать';
+      document.getElementById('ownGiftSub').textContent = ownGift ? ownGift.name : 'из инвентаря';
+
+      document.getElementById('targetGiftIcon').innerHTML = targetGift ? iconHTML(targetGift, 'gi-xs') : '+';
+      document.getElementById('targetGiftTitle').innerHTML = targetGift ? price(targetGift.value) : 'Выбрать';
+      document.getElementById('targetGiftSub').textContent = targetGift ? targetGift.name : 'из каталога';
+    }
+
+    function updateUpgradeUI() {
+      const chance = calcChance();
+      const blocked = isUpgradeBlocked();
+      setArcPercent(chance);
+      upgradeChanceValue.textContent = `${chance} %`;
+
+      renderUpgradeSlots();
+
+      if (targetGift) {
+        upgradeCenterBtn.classList.add('has-target');
+        upgradeCenterIcon.innerHTML = iconHTML(targetGift, 'gi-lg');
+        upgradeCenterIcon.hidden = false;
+        upgradeCenterPlus.hidden = true;
+        upgradeCenterLabel.textContent = targetGift.name;
+      } else {
+        upgradeCenterBtn.classList.remove('has-target');
+        upgradeCenterIcon.hidden = true;
+        upgradeCenterPlus.hidden = false;
+        upgradeCenterLabel.textContent = 'Выберите цель';
+      }
+
+      upgradeMultBadge.innerHTML = `×${formatMult(upgradeMult)} ${starImg()}`;
+
+      const ready = Boolean(ownGift && targetGift);
+      upgradeSubmitBtn.classList.toggle('ready', ready && !blocked);
+      upgradeSubmitBtn.classList.toggle('blocked', blocked);
+      upgradeHintBtn.classList.toggle('warn', blocked);
+
+      if (!ownGift) {
+        upgradeHintBtn.textContent = 'Добавьте подарок из инвентаря';
+        upgradeSubmitSub.textContent = 'выберите подарки для ставки';
+      } else if (!targetGift) {
+        upgradeHintBtn.textContent = 'Выберите цель для улучшения';
+        upgradeSubmitSub.textContent = 'выберите подарки для ставки';
+      } else if (blocked) {
+        upgradeHintBtn.textContent = 'Ставка дороже цели';
+        upgradeSubmitSub.textContent = 'выбери цель дороже ставки';
+      } else {
+        upgradeHintBtn.textContent = `${ownGift.name} → ${targetGift.name}`;
+        upgradeSubmitSub.textContent = `множитель ×${formatMult(upgradeMult)} · шанс ${chance}%`;
+      }
+    }
+
+    document.getElementById('openUpgradeBtn').addEventListener('click', () => {
+      switchMainTab('Апгрейд');
+      updateUpgradeUI();
+    });
+    document.getElementById('upgradeBackBtn').addEventListener('click', () => {
+      switchMainTab('Игры');
+    });
+    const upgradeSoundBtn = document.getElementById('upgradeSoundBtn');
+    function updateUpgradeSoundIcon() {
+      const file = soundEnabled ? 'volume_on.png' : 'volume_off.png';
+      upgradeSoundBtn.innerHTML = `<img class="sound-icon" src="assets/menu/${file}" data-alt-src="menu/${file}" alt="">`;
+      upgradeSoundBtn.setAttribute('aria-pressed', String(soundEnabled));
+      upgradeSoundBtn.setAttribute('aria-label', soundEnabled ? 'Выключить звук' : 'Включить звук');
+    }
+    updateUpgradeSoundIcon();
+    upgradeSoundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      saveSoundSetting();
+      updateUpgradeSoundIcon();
+      if (soundEnabled) unlockAudio();
+      showToast(soundEnabled ? 'Звук включён' : 'Звук выключен');
+    });
+    document.getElementById('upgradeCheckBtn').addEventListener('click', () => {
+      if (!ownGift && inventory.length) ownGift = inventory[0];
+      if (!targetGift) targetGift = CATALOG[0];
+      updateUpgradeUI();
+      showToast(ownGift ? 'Подарки подставлены' : 'В инвентаре пока пусто');
+    });
+    document.getElementById('upgradeInfoBtn').addEventListener('click', () => {
+      showToast('Стрелка крутится по кольцу — попади в оранжевый сектор');
+    });
+
+    upgradeMultSlider.addEventListener('input', () => {
+      upgradeMult = Number(upgradeMultSlider.value);
+      updateUpgradeUI();
+    });
+
+    /* ===== Gift picker sheet ===== */
+    const giftSheetBackdrop = document.getElementById('giftSheetBackdrop');
+    const giftSheetTitle = document.getElementById('giftSheetTitle');
+    const giftSheetDesc = document.getElementById('giftSheetDesc');
+    const giftSheetGrid = document.getElementById('giftSheetGrid');
+    let sheetMode = null;
+    let sheetPickedKey = null;
+
+    const sheetTexts = {
+      own: 'Подарки из инвентаря. Чтобы получить новые, купи их в каталоге.',
+      target: 'Выбери подарок, который хочешь получить. Подарки дешевле ставки недоступны.'
+    };
+
+    function getSheetItems() {
+      if (sheetMode === 'own') return inventory.map(i => ({ ...i, key: i.uid }));
+      return CATALOG.map(g => ({ ...g, key: g.id }));
+    }
+
+    function renderGiftSheet() {
+      const items = getSheetItems();
+      giftSheetGrid.innerHTML = '';
+      if (!items.length) {
+        const p = document.createElement('p');
+        p.className = 'gift-sheet-empty';
+        p.textContent = 'Пока пусто';
+        giftSheetGrid.appendChild(p);
+        return;
+      }
+      items.forEach(item => {
+        const locked = sheetMode === 'target' && ownGift && item.value < ownGift.value;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.disabled = locked;
+        card.className = 'gift-card' + (item.key === sheetPickedKey ? ' selected' : '') + (locked ? ' disabled' : '');
+        card.innerHTML = `
+          ${iconHTML(item, 'gi-sm')}
+          <span class="card-name">${item.name}</span>
+          <span class="card-value">${price(item.value)}</span>`;
+        card.addEventListener('click', () => {
+          sheetPickedKey = item.key;
+          renderGiftSheet();
+        });
+        giftSheetGrid.appendChild(card);
+      });
+    }
+
+    async function openGiftModal(mode) {
+      await NFT_DATA_READY;
+      sheetMode = mode;
+      giftSheetTitle.textContent = mode === 'own' ? 'Ставка' : 'Хочу получить';
+      giftSheetDesc.textContent = (mode === 'own' && inventory.length === 0)
+        ? 'В инвентаре пока пусто. Купи подарки в каталоге.'
+        : sheetTexts[mode];
+      sheetPickedKey = (mode === 'own' ? ownGift?.uid : targetGift?.id) ?? null;
+      renderGiftSheet();
+      giftSheetBackdrop.classList.add('open');
+    }
+
+    function closeGiftSheet() {
+      giftSheetBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('giftSheetClose').addEventListener('click', closeGiftSheet);
+    giftSheetBackdrop.addEventListener('click', (e) => {
+      if (e.target === giftSheetBackdrop) closeGiftSheet();
+    });
+    document.getElementById('giftSheetDone').addEventListener('click', () => {
+      const picked = getSheetItems().find(i => i.key === sheetPickedKey);
+      if (picked) {
+        if (sheetMode === 'own') ownGift = inventory.find(i => i.uid === picked.key);
+        else targetGift = CATALOG.find(g => g.id === picked.key);
+        updateUpgradeUI();
+      }
+      closeGiftSheet();
+    });
+
+    document.getElementById('pickOwnSlot').addEventListener('click', () => openGiftModal('own'));
+    document.getElementById('upgradeHintBtn').addEventListener('click', () => {
+      if (!ownGift) openGiftModal('own');
+      else if (!targetGift || isUpgradeBlocked()) openGiftModal('target');
+    });
+    document.getElementById('pickTargetSlot').addEventListener('click', () => openGiftModal('target'));
+    upgradeCenterBtn.addEventListener('click', () => openGiftModal('target'));
+
+    /* ===== Upgrade spin ===== */
+    const winModalBackdrop = document.getElementById('winModalBackdrop');
+
+    function startUpgradeSpin() {
+      if (upgradeSpinning) return;
+      if (!ownGift || !targetGift) {
+        showToast('Выберите подарки для ставки');
+        return;
+      }
+      if (isUpgradeBlocked()) {
+        showToast('Подарок дороже цели, выбери цель дороже');
+        return;
+      }
+      upgradeSpinning = true;
+      upgradeSubmitBtn.classList.add('spinning');
+      upgradeSubmitText.textContent = 'Улучшаем...';
+      playSound('upgrade', 'go');
+
+      const stakedValue = ownGift.value;
+      if (ownGift.uid) {
+        const idx = inventory.indexOf(ownGift);
+        if (idx >= 0) inventory.splice(idx, 1);
+        renderInventory();
+      }
+
+      const chance = calcChance();
+      const arcDeg = (chance / 100) * 360;
+      const won = Math.random() * 100 < chance;
+      const targetAngleInCycle = won
+        ? Math.random() * Math.max(1, arcDeg - 6)
+        : arcDeg + 8 + Math.random() * Math.max(1, 352 - arcDeg);
+
+      const currentMod = ((pointerAngle % 360) + 360) % 360;
+      const delta = ((targetAngleInCycle - currentMod) + 360) % 360;
+      pointerAngle += 360 * 5 + delta;
+      upgradePointerOrbit.style.transform = `rotate(${pointerAngle}deg)`;
+
+      window.setTimeout(() => {
+        upgradeSpinning = false;
+        upgradeSubmitBtn.classList.remove('spinning');
+        upgradeSubmitText.textContent = 'Улучшить';
+
+        const stakedTarget = targetGift;
+        ownGift = null;
+        updateUpgradeUI();
+
+        logHistory('upgrade', stakedTarget.name, won ? 'Успешно' : 'Неудача',
+          won ? stakedTarget.value - stakedValue : -stakedValue, won ? 'upgrade_win' : 'upgrade_lose');
+
+        if (won) {
+          playSound('upgrade', 'win');
+          lastWonGift = stakedTarget;
+          document.getElementById('winGiftIcon').innerHTML = iconHTML(stakedTarget, 'gi-xl');
+          document.getElementById('winGiftMeta').innerHTML = `${stakedTarget.name} · ${price(stakedTarget.value)}`;
+          winModalBackdrop.classList.add('open');
+        } else {
+          playSound('upgrade', 'lose');
+          showToast('Неудача, попробуйте ещё раз');
+        }
+      }, 3850);
+    }
+
+    upgradeSubmitBtn.addEventListener('click', startUpgradeSpin);
+
+    document.getElementById('winUpgradeAgain').addEventListener('click', () => {
+      if (lastWonGift) {
+        ownGift = lastWonGift;
+        updateUpgradeUI();
+      }
+      winModalBackdrop.classList.remove('open');
+      startUpgradeSpin();
+    });
+
+    document.getElementById('winSellBtn').addEventListener('click', () => {
+      if (lastWonGift) {
+        balanceValue += lastWonGift.value;
+        syncBalanceUI();
+        logHistory('sell', lastWonGift.name, 'Из апгрейда', lastWonGift.value);
+        showToast(`Продано за ${price(lastWonGift.value)}`);
+      }
+      winModalBackdrop.classList.remove('open');
+    });
+
+    document.getElementById('winClaimBtn').addEventListener('click', () => {
+      if (lastWonGift) {
+        inventory.push(makeItem(lastWonGift));
+        renderInventory();
+      }
+      winModalBackdrop.classList.remove('open');
+      showToast('Подарок добавлен в инвентарь');
+    });
+
+    /* ===== Packs: список и меню выбора ===== */
+    const packsGrid = document.getElementById('packsGrid');
+    const packMenu = document.getElementById('packMenu');
+    const pmTitle = document.getElementById('pmTitle');
+    const pmSub = document.getElementById('pmSub');
+    const pmCounts = document.getElementById('pmCounts');
+    const pmTotal = document.getElementById('pmTotal');
+    const pmGo = document.getElementById('pmGo');
+    let pmPack = null;
+    let pmCount = 1;
+
+    function renderPacks() {
+      packsGrid.innerHTML = '';
+      PACKS.forEach((pack, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'pack-card';
+        card.style.setProperty('--i', idx);
+        card.style.backgroundImage = `url('${pack.bg}')`;
+        card.innerHTML = `
+          <span class="pack-info">
+            <span class="pack-name">${pack.name}</span>
+            <span class="pack-price">${price(pack.price)}</span>
+          </span>`;
+        card.addEventListener('click', () => openPackMenu(pack));
+        packsGrid.appendChild(card);
+      });
+    }
+
+    function openPackMenu(pack) {
+      pmPack = pack;
+      pmCount = 1;
+      pmTitle.textContent = pack.name;
+      pmSub.innerHTML = `${price(pack.price)} за пак`;
+      renderPackMenu();
+      packMenu.classList.add('open');
+    }
+
+    function renderPackMenu() {
+      pmCounts.innerHTML = PACK_COUNTS.map(n =>
+        `<button type="button" class="pm-count${n === pmCount ? ' selected' : ''}" data-n="${n}">${n}</button>`
+      ).join('');
+      const total = pmPack.price * pmCount;
+      pmTotal.innerHTML = price(total);
+      pmGo.textContent = pmCount > 1 ? `Открыть ${pmCount} паков` : 'Открыть';
+      pmGo.disabled = balanceValue < total;
+    }
+
+    pmCounts.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pm-count');
+      if (!btn) return;
+      pmCount = Number(btn.dataset.n);
+      renderPackMenu();
+    });
+
+    document.getElementById('pmClose').addEventListener('click', () => packMenu.classList.remove('open'));
+    packMenu.addEventListener('click', (e) => {
+      if (e.target === packMenu) packMenu.classList.remove('open');
+    });
+
+    pmGo.addEventListener('click', () => {
+      if (!pmPack) return;
+      const total = pmPack.price * pmCount;
+      if (balanceValue < total) {
+        showToast('Не хватает звёзд');
+        return;
+      }
+      balanceValue -= total;
+      syncBalanceUI();
+      packMenu.classList.remove('open');
+      runPackOpen(pmPack, pmCount);
+    });
+
+    /* ===== Packs: открытие ===== */
+    const packOpenBackdrop = document.getElementById('packOpenBackdrop');
+    const packOpenBox = document.getElementById('packOpenBox');
+    const packOpenTitle = document.getElementById('packOpenTitle');
+    const packOpenSub = document.getElementById('packOpenSub');
+    const packOpenClose = document.getElementById('packOpenClose');
+    const packReels = document.getElementById('packReels');
+    const packCollected = document.getElementById('packCollected');
+    const packResults = document.getElementById('packResults');
+    const packActions = document.getElementById('packActions');
+    const REEL_CELL_W = 84;
+    const RARE_VALUE = 100;
+    let packBusy = false;
+    let packDrops = [];
+    let packPendingClaim = false;
+
+    // Горизонтальная лента: едет влево и останавливается на выигрыше под маркером
+    function buildReel(reelEl, winner, duration, delay) {
+      const COUNT = 36;
+      const WIN_IDX = 28;
+      const reelW = reelEl.clientWidth || 110;
+      const cells = [];
+      for (let i = 0; i < COUNT; i++) {
+        cells.push(i === WIN_IDX ? winner : randomPoolItem());
+      }
+      reelEl.classList.remove('landed');
+      reelEl.classList.add('spinning');
+      reelEl.innerHTML = `
+        <div class="reel-strip">${cells.map((c, cellIndex) => `
+          <div class="reel-cell${c.nft ? ' nft-highlight' : ''}" data-reel-index="${cellIndex}"${cellIndex === WIN_IDX ? ' data-winning-cell="true"' : ''}>
+            ${iconHTML(c, 'gi-md')}
+            <span class="rn">${c.name}</span>
+            <span class="rv">${price(c.value)}</span>
+          </div>`).join('')}
+        </div>
+        <span class="reel-marker"></span>`;
+
+      const strip = reelEl.querySelector('.reel-strip');
+      const startX = reelW / 2 - REEL_CELL_W / 2;
+      const endX = startX - WIN_IDX * REEL_CELL_W;
+
+      strip.style.transition = 'none';
+      strip.style.transform = `translate3d(${startX}px, 0, 0)`;
+      void strip.offsetHeight;
+      strip.style.transition = `transform ${duration}ms cubic-bezier(.12,.7,.1,1) ${delay}ms, filter .3s ease`;
+      strip.style.transform = `translate3d(${endX}px, 0, 0)`;
+
+      window.setTimeout(() => {
+        reelEl.classList.remove('spinning');
+        reelEl.classList.add('landed');
+      }, duration + delay);
+    }
+
+    function collectedTileHTML(items, sum) {
+      return `
+        <div class="col-tile">
+          <div class="col-icons">${items.map(g => iconHTML(g, 'gi-xs')).join('')}</div>
+          <span class="col-val">${price(sum)}</span>
+        </div>`;
+    }
+
+    async function runPackOpen(pack, count) {
+      packBusy = true;
+      packPendingClaim = true;
+      packDrops = [];
+      packOpenClose.disabled = true;
+      packOpenBox.classList.remove('rare');
+      packCollected.innerHTML = '';
+      packResults.classList.remove('visible');
+      packResults.innerHTML = '';
+      packActions.hidden = true;
+      packOpenTitle.textContent = pack.name;
+      packOpenBackdrop.classList.add('open');
+      await nextFrame();
+
+      const timings = [[2600, 0], [3100, 150], [3600, 300]];
+
+      for (let round = 0; round < count; round++) {
+        packOpenSub.textContent = count > 1 ? `Пак ${round + 1} из ${count}` : `Открыт за ${fmtStars(pack.price)}`;
+        packReels.classList.remove('collapse');
+        packReels.innerHTML = '<div class="reel"></div><div class="reel"></div><div class="reel"></div>';
+        await nextFrame();
+
+        const items = rollPackResults(pack);
+        packDrops.push(...items);
+        playSound('packs', 'go');
+
+        const reelEls = [...packReels.querySelectorAll('.reel')];
+        reelEls.forEach((el, i) => buildReel(el, items[i], timings[i][0], timings[i][1]));
+        await sleep(3950);
+
+        const sum = items.reduce((s, g) => s + g.value, 0);
+        packReels.classList.add('collapse');
+        await sleep(520);
+        packReels.innerHTML = '';
+        packReels.classList.remove('collapse');
+        packCollected.insertAdjacentHTML('beforeend', collectedTileHTML(items, sum));
+        await sleep(180);
+      }
+
+      // Итог: весь дроп
+      packReels.innerHTML = '';
+      packCollected.innerHTML = '';
+      packOpenSub.textContent = count > 1 ? `Открыто паков: ${count}` : `Открыт за ${fmtStars(pack.price)}`;
+      renderPackSummary(pack, count);
+      packBusy = false;
+      packOpenClose.disabled = false;
+    }
+
+    function renderPackSummary(pack, count) {
+      const total = packDrops.reduce((s, g) => s + g.value, 0);
+      const best = Math.max(...packDrops.map(g => g.value));
+      const cost = pack.price * count;
+      packResults.innerHTML = `
+        <p class="pr-total" style="margin-top:0">Весь дроп</p>
+        <div class="sum-grid" style="margin-top:10px">
+          ${packDrops.map((g, i) => `
+            <div class="sum-card" style="animation: prIn .4s ease ${i * 60}ms both">
+              ${iconHTML(g, 'gi-sm')}
+              <span class="sum-name">${g.name}</span>
+              <span class="sum-val">${price(g.value)}</span>
+            </div>`).join('')}
+        </div>
+        <p class="pr-total">Всего: ${price(total)}</p>`;
+      packResults.classList.add('visible');
+      packActions.hidden = false;
+      if (best >= RARE_VALUE) packOpenBox.classList.add('rare');
+      logHistory('pack', `${pack.name}${count > 1 ? ' ×' + count : ''}`, `Получено ${fmtStars(total)}`, -cost);
+    }
+
+    function claimAll() {
+      let giftCount = 0;
+      let starPayout = 0;
+      packDrops.forEach(g => {
+        if (g.currency) starPayout += g.value;
+        else { inventory.push(makeItem(g)); giftCount++; }
+      });
+      if (starPayout) {
+        balanceValue += starPayout;
+        logHistory('pack', 'Звёзды из пака', `Начислено ${fmtStars(starPayout)}`, starPayout);
+      }
+      packDrops = [];
+      packPendingClaim = false;
+      renderInventory();
+      return { giftCount, starPayout };
+    }
+
+    function sellAll() {
+      const sum = packDrops.reduce((total, g) => total + (g.currency ? g.value : sellPrice(g.value)), 0);
+      packDrops = [];
+      packPendingClaim = false;
+      balanceValue += sum;
+      syncBalanceUI();
+      logHistory('sell', 'Продажа из пака', `${fmtStars(sum)} ★`, sum);
+      return sum;
+    }
+
+    function closePackOpen() {
+      if (packBusy) return;
+      if (packPendingClaim && packDrops.length) {
+        const result = claimAll();
+        showToast(result.giftCount ? `В инвентарь добавлено: ${result.giftCount}` : `Начислено ${fmtStars(result.starPayout)} звёзд`);
+      }
+      packOpenBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('openPacksBtn').addEventListener('click', () => {
+      renderPacks();
+      switchMainTab('Паки');
+    });
+    document.getElementById('packsBackBtn').addEventListener('click', () => {
+      switchMainTab('Игры');
+    });
+    packOpenClose.addEventListener('click', closePackOpen);
+    packOpenBackdrop.addEventListener('click', (e) => {
+      if (e.target === packOpenBackdrop) closePackOpen();
+    });
+    document.getElementById('packTake').addEventListener('click', () => {
+      if (!packDrops.length) return;
+      const result = claimAll();
+      packOpenBackdrop.classList.remove('open');
+      showToast(result.giftCount ? `В инвентарь добавлено: ${result.giftCount}` : `Начислено ${fmtStars(result.starPayout)} звёзд`);
+    });
+    document.getElementById('packSell').addEventListener('click', () => {
+      if (!packDrops.length) return;
+      const sum = sellAll();
+      packOpenBackdrop.classList.remove('open');
+      showToast(`Продано за ${price(sum)}`);
+    });
+
+    /* ===== Catalog ===== */
+    const catalogBackdrop = document.getElementById('catalogBackdrop');
+    const catGrid = document.getElementById('catGrid');
+    const catSearch = document.getElementById('catSearch');
+    const catFound = document.getElementById('catFound');
+    const catBuy = document.getElementById('catBuy');
+    const catBalance = document.getElementById('catBalance');
+    const catSelected = new Set();
+
+    function renderCatalog() {
+      const q = catSearch.value.trim().toLowerCase();
+      const list = CATALOG
+        .filter(g => !q || g.name.toLowerCase().includes(q) || g.id.includes(q))
+        .sort((a, b) => a.value - b.value);
+
+      catFound.textContent = `Найдено: ${list.length}`;
+      catGrid.innerHTML = '';
+
+      if (!list.length) {
+        const empty = document.createElement('p');
+        empty.className = 'cat-empty';
+        empty.textContent = 'Ничего не найдено';
+        catGrid.appendChild(empty);
+      }
+
+      list.forEach(g => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'cat-card' + (catSelected.has(g.id) ? ' selected' : '');
+        card.innerHTML = `
+          <span class="check">${catSelected.has(g.id) ? '✓' : ''}</span>
+          ${iconHTML(g, 'gi-md')}
+          <span class="card-name">${g.name}</span>
+          <span class="card-value">${price(g.value)}</span>`;
+        card.addEventListener('click', () => {
+          if (catSelected.has(g.id)) catSelected.delete(g.id);
+          else catSelected.add(g.id);
+          renderCatalog();
+        });
+        catGrid.appendChild(card);
+      });
+
+      const picked = CATALOG.filter(g => catSelected.has(g.id));
+      const total = picked.reduce((s, g) => s + g.value, 0);
+      catBalance.textContent = fmtStars(balanceValue);
+      catBuy.innerHTML = picked.length ? `Купить за ${price(total)} (${picked.length})` : 'Выбери подарки';
+      catBuy.classList.toggle('ready', picked.length > 0 && total <= balanceValue);
+      catBuy.disabled = !picked.length || total > balanceValue;
+    }
+
+    function openCatalog() {
+      renderCatalog();
+      catalogBackdrop.classList.add('open');
+    }
+    function closeCatalog() {
+      catalogBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('openCatalogBtn').addEventListener('click', openCatalog);
+    document.getElementById('catalogClose').addEventListener('click', closeCatalog);
+    catalogBackdrop.addEventListener('click', (e) => {
+      if (e.target === catalogBackdrop) closeCatalog();
+    });
+    catSearch.addEventListener('input', renderCatalog);
+
+    catBuy.addEventListener('click', () => {
+      const picked = CATALOG.filter(g => catSelected.has(g.id));
+      if (!picked.length) {
+        showToast('Выбери хотя бы один подарок');
+        return;
+      }
+      const total = picked.reduce((s, g) => s + g.value, 0);
+      if (total > balanceValue) {
+        showToast('Не хватает звёзд');
+        return;
+      }
+      balanceValue -= total;
+      picked.forEach(g => inventory.push(makeItem(g)));
+      catSelected.clear();
+      renderInventory();
+      logHistory('buy', 'Покупка в каталоге', `${picked.length} шт.`, -total);
+      closeCatalog();
+      showToast(`Куплено подарков: ${picked.length}`);
+    });
+
+    /* ===== Temporary top-up (пока без реальной оплаты) ===== */
+    function addTemporaryBalance(amount) {
+      showToast('Пополнение пока не подключено. Баланс не изменён.');
+    }
+
+    /* ===== Profile ===== */
+    const MAX_STARS = 100000;
+
+    function sanitizeStars(raw) {
+      const digitsOnly = String(raw ?? '').replace(/\D+/g, '');
+      if (!digitsOnly) return '0';
+      return String(Math.min(Number(digitsOnly), MAX_STARS));
+    }
+
+    function bindDigitsOnlyInput(input, onChange) {
+      input.addEventListener('beforeinput', (e) => {
+        if (e.data && /\D/.test(e.data)) e.preventDefault();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End', 'Enter'];
+        if (allowed.includes(e.key)) return;
+        if (!/^\d$/.test(e.key)) e.preventDefault();
+      });
+      input.addEventListener('input', () => {
+        const cleaned = sanitizeStars(input.value);
+        if (input.value !== cleaned) input.value = cleaned;
+        if (onChange) onChange(Number(cleaned));
+      });
+      input.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+        const cleaned = sanitizeStars(text);
+        input.value = cleaned;
+        if (onChange) onChange(Number(cleaned));
+      });
+    }
+
+    const amountValueInput = document.getElementById('amountValue');
+    const chargeValueEl = document.getElementById('chargeValue');
+
+    function syncTopupAmount(value) {
+      chargeValueEl.textContent = fmtStars(value);
+      document.querySelectorAll('.amount').forEach(item => {
+        item.classList.toggle('selected', Number(item.dataset.amount) === Number(value));
+      });
+    }
+
+    bindDigitsOnlyInput(amountValueInput, syncTopupAmount);
+
+    document.querySelectorAll('.amount').forEach(button => {
+      button.addEventListener('click', () => {
+        const value = sanitizeStars(button.dataset.amount);
+        amountValueInput.value = value;
+        syncTopupAmount(Number(value));
+      });
+    });
+
+    document.getElementById('topupStarsSubmit').addEventListener('click', () => {
+      const amount = Number(sanitizeStars(amountValueInput.value));
+      amountValueInput.value = String(amount);
+      syncTopupAmount(amount);
+      if (amount <= 0) {
+        showToast('Введи сумму пополнения');
+        return;
+      }
+      addTemporaryBalance(amount);
+    });
+
+    let currentProfileAction = 'topup';
+    let currentMethod = 'stars';
+    const withdrawStarsInput = document.getElementById('withdrawStarsInput');
+    bindDigitsOnlyInput(withdrawStarsInput);
+
+    function updateProfileContent() {
+      const isNft = currentMethod === 'nft';
+      const isWithdraw = currentProfileAction === 'withdraw';
+      document.getElementById('nftInstructions').classList.toggle('visible', !isWithdraw && isNft);
+      document.getElementById('withdrawCard').classList.toggle('visible', isWithdraw && isNft);
+      document.getElementById('starsWithdrawCard').classList.toggle('visible', isWithdraw && !isNft);
+      document.getElementById('starsTopup').style.display = (!isWithdraw && !isNft) ? 'block' : 'none';
+    }
+
+    function setProfileMode(action, method) {
+      currentProfileAction = action;
+      currentMethod = method;
+      document.querySelectorAll('.profile-action[data-action]').forEach(item => {
+        item.classList.toggle('primary', item.dataset.action === action);
+      });
+      document.querySelectorAll('.profile-method').forEach(item => {
+        item.classList.toggle('active', item.dataset.method === method);
+      });
+      updateProfileContent();
+    }
+
+    document.querySelectorAll('.profile-action[data-action]').forEach(button => {
+      button.addEventListener('click', () => {
+        const action = button.dataset.action;
+        setProfileMode(action, action === 'withdraw' ? 'nft' : currentMethod);
+      });
+    });
+
+    document.querySelectorAll('.profile-method').forEach(button => {
+      button.addEventListener('click', () => {
+        setProfileMode(currentProfileAction, button.dataset.method);
+      });
+    });
+
+    function goToTopup() {
+      switchMainTab('Профиль');
+      setActiveNav('Профиль');
+      setProfileMode('topup', 'stars');
+      requestAnimationFrame(() => {
+        document.getElementById('starsTopup').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    document.getElementById('depositBtn').addEventListener('click', goToTopup);
+
+    document.getElementById('withdrawAllBtn').addEventListener('click', () => {
+      withdrawStarsInput.value = sanitizeStars(balanceValue);
+    });
+
+    document.getElementById('withdrawStarsSubmit').addEventListener('click', () => {
+      const amount = Number(sanitizeStars(withdrawStarsInput.value));
+      withdrawStarsInput.value = String(amount);
+      if (amount > balanceValue) {
+        showToast('Не хватает звёзд');
+        return;
+      }
+      if (amount <= 0) {
+        showToast('Недостаточно звёзд для вывода');
+        return;
+      }
+      showToast('Вывод звёзд пока не подключён. Баланс не изменён.');
+    });
+
+    document.getElementById('chooseInInventory').addEventListener('click', () => {
+      setActiveNav('Инвентарь');
+      switchMainTab('Инвентарь');
+    });
+
+    document.addEventListener('error', (event) => {
+      const img = event.target;
+      if (img instanceof HTMLImageElement && img.classList.contains('star')) {
+        img.style.display = 'none';
+        img.setAttribute('aria-hidden', 'true');
+      }
+    }, true);
+
+    /* ===== Init ===== */
+    renderInventory();
+    renderPacks();
+    renderHistory();
+    updateUpgradeUI();
+    requestAnimationFrame(() => {
+      moveIndicator(document.querySelector('.nav-item.active'));
+      requestAnimationFrame(() => nav.classList.add('ready'));
+    });
+    window.addEventListener('resize', () => {
+      moveIndicator(document.querySelector('.nav-item.active'));
+    });
+   
+  (() => {
+    const $ = (id) => document.getElementById(id);
+
+    /* --- золотое кольцо --- */
+    const R = 140, C = 2 * Math.PI * R;
+    [arcLeft, arcRight].forEach(a => { a.setAttribute('r', R); a.setAttribute('stroke-width', 32); });
+    const base = document.querySelectorAll('#upgradeRing > circle');
+    base[0].setAttribute('r', 158); base[0].setAttribute('fill', '#101324'); base[0].setAttribute('stroke', '#252a42'); base[0].setAttribute('stroke-width', 1.5);
+    base[1].setAttribute('r', R); base[1].setAttribute('stroke', '#181c30'); base[1].setAttribute('stroke-width', 32);
+    const grad = $('orangeArcGrad');
+    grad.setAttribute('x2', '100%'); grad.setAttribute('y2', '0%');
+    [...grad.children].forEach((s, i) => s.setAttribute('stop-color', ['#e09700', '#f5b81c', '#ffd64a'][i]));
+    const tri = document.querySelector('.upgrade-pointer path');
+    tri.setAttribute('fill', '#f7bd24'); tri.setAttribute('stroke', '#fff3c4');
+
+    applyArc = (v) => {
+      const dash = `${(v / 100 * C / 2).toFixed(1)} ${C.toFixed(1)}`;
+      arcLeft.setAttribute('stroke-dasharray', dash);
+      arcRight.setAttribute('stroke-dasharray', dash);
+    };
+
+    /* --- разметка --- */
+    document.querySelector('.upgrade-arrow').remove();
+    document.querySelector('.upgrade-slots').insertAdjacentHTML('beforeend', '<span class="upgrade-arrow-dot">→</span>');
+    const strip = document.createElement('div');
+    strip.className = 'target-strip';
+    strip.id = 'targetStrip';
+    upgradeHintBtn.before(strip);
+
+    const slider = upgradeMultSlider.cloneNode();
+    upgradeMultSlider.replaceWith(slider);
+    slider.min = 0; slider.max = 1000; slider.step = 1;
+    let dragging = false;
+
+    const eligible = () => CATALOG.filter(g => ownGift && g.value > ownGift.value).sort((a, b) => a.value - b.value);
+
+    calcChance = () => (!ownGift || !targetGift || targetGift.value <= ownGift.value) ? 0 :
+      Math.max(1, Math.min(80, Math.round(80 * ownGift.value / targetGift.value)));
+
+    renderUpgradeSlots = () => {
+      const fill = (prefix, slot, gift, sub) => {
+        $(slot).classList.toggle('filled', Boolean(gift));
+        $(prefix + 'Icon').innerHTML = gift ? iconHTML(gift, 'gi-xs') : '+';
+        $(prefix + 'Title').innerHTML = gift ? price(gift.value) : 'Выбрать';
+        $(prefix + 'Sub').textContent = sub;
+      };
+      fill('ownGift', 'pickOwnSlot', ownGift, 'подарки из инвентаря');
+      fill('targetGift', 'pickTargetSlot', targetGift, 'из всех подарков');
+    };
+
+    function renderStrip() {
+      const left = strip.scrollLeft;
+      strip.hidden = !ownGift;
+      upgradeHintBtn.hidden = Boolean(ownGift);
+      strip.innerHTML = !ownGift ? '' : eligible().map(g => `
+        <button type="button" class="target-card${targetGift?.id === g.id ? ' selected' : ''}" data-id="${g.id}">
+          ${iconHTML(g, 'gi-sm')}<span>×${formatMult(g.value / ownGift.value)}</span>
+        </button>`).join('') + '<button type="button" class="target-card" data-id="all">Все</button>';
+      strip.scrollLeft = left;
+    }
+
+    updateUpgradeUI = () => {
+      if (ownGift && targetGift && targetGift.value <= ownGift.value) {
+        targetGift = null;
+        showToast('Выбери цель дороже ставки');
+      }
+      const chance = calcChance();
+      const mult = ownGift && targetGift ? targetGift.value / ownGift.value : upgradeMult;
+      setArcPercent(chance);
+      upgradeChanceValue.textContent = `${chance} %`;
+      renderUpgradeSlots();
+      renderStrip();
+
+      upgradeCenterBtn.classList.toggle('has-target', Boolean(targetGift));
+      upgradeCenterIcon.hidden = !targetGift;
+      upgradeCenterPlus.hidden = Boolean(targetGift);
+      upgradeCenterIcon.innerHTML = targetGift ? iconHTML(targetGift, 'gi-lg') : '';
+      upgradeCenterLabel.textContent = targetGift ? targetGift.name : 'Выберите цель';
+
+      upgradeMultBadge.innerHTML = `×${formatMult(mult)} ${starImg()}`;
+      if (!dragging) slider.value = Math.min(1000, Math.log(mult) / Math.log(20) * 1000);
+      upgradeSubmitBtn.classList.toggle('ready', Boolean(ownGift && targetGift));
+      upgradeSubmitSub.textContent = !ownGift ? 'выберите подарки для ставки'
+        : !targetGift ? 'выберите цель' : `шанс ${chance}%`;
+    };
+
+    slider.addEventListener('input', () => {
+      if (upgradeSpinning) return;
+      dragging = true;
+      upgradeMult = Math.pow(20, slider.value / 1000);
+      const list = eligible();
+      if (list.length) {
+        const diff = g => Math.abs(Math.log(g.value / ownGift.value / upgradeMult));
+        targetGift = list.reduce((a, b) => diff(b) < diff(a) ? b : a);
+      }
+      updateUpgradeUI();
+    });
+    slider.addEventListener('change', () => { dragging = false; updateUpgradeUI(); });
+
+    strip.addEventListener('click', (e) => {
+      const card = e.target.closest('.target-card');
+      if (!card) return;
+      if (card.dataset.id === 'all') return openGiftModal('target');
+      targetGift = CATALOG.find(g => g.id === card.dataset.id);
+      updateUpgradeUI();
+    });
+
+    /* --- прокрутка: стрелка совпадает с золотым сектором --- */
+    startUpgradeSpin = () => {
+      if (upgradeSpinning) return;
+      if (!ownGift || !targetGift) return showToast('Выберите подарки для ставки');
+      upgradeSpinning = true;
+      upgradeSubmitBtn.classList.add('spinning');
+      upgradeSubmitText.textContent = 'Улучшаем...';
+      playSound('upgrade', 'go');
+
+      const stake = ownGift, target = targetGift;
+      const chance = calcChance();
+      const arc = chance * 3.6, half = arc / 2;
+      const won = Math.random() * 100 < chance;
+      const offset = won
+        ? (Math.random() * 2 - 1) * Math.max(0, half - 3)
+        : half + 3 + Math.random() * (354 - arc);
+
+      if (stake.uid) {
+        const i = inventory.indexOf(stake);
+        if (i >= 0) inventory.splice(i, 1);
+        renderInventory();
+      }
+
+      const current = ((pointerAngle % 360) + 360) % 360;
+      pointerAngle += 1800 + ((offset - current + 720) % 360);
+      upgradePointerOrbit.style.transform = `rotate(${pointerAngle}deg)`;
+
+      setTimeout(() => {
+        upgradeSpinning = false;
+        upgradeSubmitBtn.classList.remove('spinning');
+        upgradeSubmitText.textContent = 'Улучшить';
+        ownGift = null;
+        updateUpgradeUI();
+        logHistory('upgrade', target.name, won ? 'Успешно' : 'Неудача', won ? target.value - stake.value : -stake.value, won ? 'upgrade_win' : 'upgrade_lose');
+        playSound('upgrade', won ? 'win' : 'lose');
+        if (!won) return showToast('Неудача, попробуйте ещё раз');
+        lastWonGift = target;
+        $('winGiftIcon').innerHTML = iconHTML(target, 'gi-xl');
+        $('winGiftMeta').innerHTML = `${target.name} · ${price(target.value)}`;
+        $('winModalBackdrop').classList.add('open');
+      }, 3850);
+    };
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#upgradeSubmitBtn')) {
+        e.stopPropagation();
+        startUpgradeSpin();
+      } else if (upgradeSpinning && e.target.closest('#pickOwnSlot, #pickTargetSlot, #upgradeCenterBtn, #targetStrip')) {
+        e.stopPropagation();
+      }
+    }, true);
+
+    /* --- паки: 1 шт. — старая анимация, несколько — без пустоты сверху --- */
+    const runMany = runPackOpen;
+    runPackOpen = async (pack, count) => {
+      await NFT_DATA_READY;
+      packReels.hidden = false;
+      if (count > 1) {
+        await runMany(pack, count);
+        packReels.hidden = true;
+        return;
+      }
+      packBusy = true;
+      packPendingClaim = true;
+      packDrops = rollPackResults(pack);
+      packOpenClose.disabled = true;
+      packOpenBox.classList.remove('rare');
+      packCollected.innerHTML = '';
+      packResults.classList.remove('visible');
+      packResults.innerHTML = '';
+      packActions.hidden = true;
+      packOpenTitle.textContent = pack.name;
+      packOpenSub.innerHTML = `Открыт за ${price(pack.price)}`;
+      packReels.classList.remove('collapse');
+      packReels.innerHTML = '<div class="reel"></div><div class="reel"></div><div class="reel"></div>';
+      packOpenBackdrop.classList.add('open');
+      await nextFrame();
+
+      playSound('packs', 'go');
+      const timings = [[2600, 0], [3100, 150], [3600, 300]];
+      [...packReels.children].forEach((el, i) => buildReel(el, packDrops[i], ...timings[i]));
+      await sleep(3950);
+
+      const total = packDrops.reduce((s, g) => s + g.value, 0);
+      packResults.innerHTML = packDrops.map((g, i) => `
+        <div class="pr-row" style="--i:${i}">
+          ${iconHTML(g, 'gi-sm')}
+          <span class="pr-name">${g.name}</span>
+          <span class="pr-value">${price(g.value)}</span>
+        </div>`).join('') + `<p class="pr-total">Всего: ${price(total)}</p>`;
+      packResults.classList.add('visible');
+      packActions.hidden = false;
+      if (packDrops.some(g => g.value >= RARE_VALUE)) packOpenBox.classList.add('rare');
+      logHistory('pack', pack.name, `Получено ${fmtStars(total)}`, -pack.price);
+      packBusy = false;
+      packOpenClose.disabled = false;
+    };
+
+    updateUpgradeUI();
+  })();
+  </script>
+</body>
+</html>

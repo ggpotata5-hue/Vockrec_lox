@@ -1,0 +1,58 @@
+{
+  "nfts": [
+    {
+      "file": "1.png",
+      "name": "Mousse Cake",
+      "number": 170,
+      "model": "MeatCake",
+      "pattern": "Holy Grail",
+      "backdrop": "Mexican Pink",
+      "value": 800
+    },
+    {
+      "file": "2.png",
+      "name": "Mousse Cake",
+      "number": 426,
+      "model": "Chocolate",
+      "pattern": "UFO",
+      "backdrop": "Amber",
+      "value": 600
+    },
+    {
+      "file": "3.png",
+      "name": "Sharp Tonque",
+      "number": 1602,
+      "model": "Vegan Snake",
+      "pattern": "Flower Tulip",
+      "backdrop": "Cobalt Blue",
+      "value": 290
+    },
+    {
+      "file": "4.png",
+      "name": "Lol Pop",
+      "number": 421,
+      "model": "Iced Latte",
+      "pattern": "Cat Mask",
+      "backdrop": "Moonstone",
+      "value": 420
+    },
+    {
+      "file": "5.png",
+      "name": "Lunar Snake",
+      "number": 136,
+      "model": "Jade Serpent",
+      "pattern": "Christmas Tree",
+      "backdrop": "Pure Gold",
+      "value": 670
+    },
+    {
+      "file": "6.png",
+      "name": "Lunar Snake",
+      "number": 428,
+      "model": "Blood Adder",
+      "pattern": "Festive Wreath",
+      "backdrop": "Cobalt Blue",
+      "value": 800
+    }
+  ]
+}
